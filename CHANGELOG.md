@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+
+- Added README illustrations of a parcel with an ambiguous delivery date,
+  batch conversion of a spreadsheet column, and calendar and weekend differences.
+- Updated the batch request to match the illustrated spreadsheet example.
+
 ## 1.4.0
 
 ### Added

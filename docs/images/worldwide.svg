@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 536" width="1280" height="536"
+  role="img" aria-labelledby="world-title world-desc" xml:lang="en"
+  font-family='-apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Thai", "Noto Sans JP", Arial, sans-serif'
+  fill="#182839">
+  <title id="world-title">One date, four calendars</title>
+  <desc id="world-desc">The Gregorian date 2027-04-03 appears in Thai Buddhist, Japanese, Persian and Umm al-Qura calendars. Adding one business day to Thursday, 2027-04-01, in Saudi Arabia skips Friday and Saturday and gives Sunday, 2027-04-04.</desc>
+
+  <rect x="1" y="1" width="1278" height="534" rx="30" fill="#fff9ef" stroke="#ebdcc4" stroke-width="2"/>
+  <g id="heading">
+    <rect x="44" y="32" width="46" height="46" rx="12" fill="#b45309"/>
+    <g fill="none" stroke="#fff" stroke-width="2.2">
+      <circle cx="67" cy="55" r="14"/>
+      <ellipse cx="67" cy="55" rx="6" ry="14"/>
+      <path d="M53 55H81M56 47Q67 51 78 47M56 63Q67 59 78 63"/>
+    </g>
+    <text x="108" y="68" font-weight="700" font-size="39" letter-spacing="-1">One date, four calendars</text>
+    <text x="1022" y="63" text-anchor="end" font-size="22" fill="#47596c">Gregorian</text>
+    <rect x="1042" y="32" width="194" height="46" rx="11" fill="#ffedc8"/>
+    <text id="gregorian-date" x="1139" y="63" text-anchor="middle" font-size="24" font-weight="700"
+      font-family='Menlo, Consolas, "Liberation Mono", monospace' fill="#793505">2027-04-03</text>
+  </g>
+
+  <g id="calendars" text-anchor="middle">
+    <g id="buddhist" transform="translate(44 126)">
+      <rect y="6" width="283" height="167" rx="16" fill="#eadcc8"/>
+      <rect width="283" height="167" rx="16" fill="#fff" stroke="#dfc8a8" stroke-width="2"/>
+      <path d="M0 16Q0 0 16 0H267Q283 0 283 16V55H0Z" fill="#ffcf7c"/>
+      <path d="M32-9V11M251-9V11" stroke="#182839" stroke-width="8" stroke-linecap="round"/>
+      <text x="141.5" y="37" font-size="22" font-weight="700">Thai Buddhist</text>
+      <text x="141.5" y="108" xml:lang="th-TH" font-size="29" font-weight="600">3 เมษายน 2570</text>
+      <text x="141.5" y="144" font-size="19" fill="#47596c">th-TH</text>
+    </g>
+    <g id="japanese" transform="translate(347 126)">
+      <rect y="6" width="283" height="167" rx="16" fill="#eadcc8"/>
+      <rect width="283" height="167" rx="16" fill="#fff" stroke="#dfc8a8" stroke-width="2"/>
+      <path d="M0 16Q0 0 16 0H267Q283 0 283 16V55H0Z" fill="#ffcf7c"/>
+      <path d="M32-9V11M251-9V11" stroke="#182839" stroke-width="8" stroke-linecap="round"/>
+      <text x="141.5" y="37" font-size="22" font-weight="700">Japanese</text>
+      <text x="141.5" y="108" xml:lang="ja-JP" font-size="28" font-weight="600">令和9年4月3日</text>
+      <text x="141.5" y="144" font-size="19" fill="#47596c">ja-JP</text>
+    </g>
+    <g id="persian" transform="translate(650 126)">
+      <rect y="6" width="283" height="167" rx="16" fill="#eadcc8"/>
+      <rect width="283" height="167" rx="16" fill="#fff" stroke="#dfc8a8" stroke-width="2"/>
+      <path d="M0 16Q0 0 16 0H267Q283 0 283 16V55H0Z" fill="#ffcf7c"/>
+      <path d="M32-9V11M251-9V11" stroke="#182839" stroke-width="8" stroke-linecap="round"/>
+      <text x="141.5" y="37" font-size="22" font-weight="700">Persian</text>
+      <text x="141.5" y="108" xml:lang="fa-IR" direction="rtl" unicode-bidi="embed" font-size="29" font-weight="600">۱۴ فروردین ۱۴۰۶</text>
+      <text x="141.5" y="144" font-size="19" fill="#47596c">fa-IR</text>
+    </g>
+    <g id="islamic-umalqura" transform="translate(953 126)">
+      <rect y="6" width="283" height="167" rx="16" fill="#eadcc8"/>
+      <rect width="283" height="167" rx="16" fill="#fff" stroke="#dfc8a8" stroke-width="2"/>
+      <path d="M0 16Q0 0 16 0H267Q283 0 283 16V55H0Z" fill="#ffcf7c"/>
+      <path d="M32-9V11M251-9V11" stroke="#182839" stroke-width="8" stroke-linecap="round"/>
+      <text x="141.5" y="37" font-size="22" font-weight="700">Islamic · Umm al-Qura</text>
+      <text x="141.5" y="108" xml:lang="ar-SA" direction="rtl" unicode-bidi="embed" font-size="29" font-weight="600">٢٦ شوال ١٤٤٨ هـ</text>
+      <text x="141.5" y="144" font-size="19" fill="#47596c">ar-SA</text>
+    </g>
+  </g>
+
+  <g id="business-days">
+    <rect x="43" y="333" width="1194" height="166" rx="20" fill="#162638"/>
+    <text x="76" y="382" font-size="25" font-weight="700" fill="#fff">Add a business day</text>
+    <text x="76" y="415" font-size="22" fill="#d7e3ed">in Saudi Arabia</text>
+    <text x="76" y="465" font-family='Menlo, Consolas, "Liberation Mono", monospace'
+      font-size="18" fill="#ffcf7c">business_days=1&amp;weekend=SA</text>
+    <path d="M402 360V472" stroke="#465a70" stroke-width="2"/>
+    <g id="timeline" text-anchor="middle">
+      <rect x="624" y="351" width="382" height="128" rx="14" fill="#273b51"/>
+      <g font-size="20" font-weight="600">
+        <text x="523" y="386" fill="#fff">Thursday</text>
+        <text x="718" y="386" fill="#c9d6e2">Friday</text>
+        <text x="912" y="386" fill="#c9d6e2">Saturday</text>
+        <text x="1108" y="386" fill="#ffcf7c">Sunday</text>
+      </g>
+      <path d="M523 416H1094" stroke="#bac6d2" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>
+      <circle cx="523" cy="416" r="10" fill="#162638" stroke="#fff" stroke-width="4"/>
+      <circle cx="718" cy="416" r="13" fill="#273b51" stroke="#bac6d2" stroke-width="2.5"/>
+      <circle cx="912" cy="416" r="13" fill="#273b51" stroke="#bac6d2" stroke-width="2.5"/>
+      <path d="M709 425L727 407M903 425L921 407" stroke="#bac6d2" stroke-width="2.5"/>
+      <circle cx="1108" cy="416" r="15" fill="#ffcf7c"/>
+      <path d="M1101 416L1106 421L1115 411" fill="none" stroke="#42220b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="815" y="461" font-size="20" fill="#e4edf6">Weekend skipped</text>
+      <g font-family='Menlo, Consolas, "Liberation Mono", monospace' font-size="21">
+        <text x="523" y="461" fill="#fff">2027-04-01</text>
+        <text x="1108" y="461" fill="#ffcf7c">2027-04-04</text>
+      </g>
+    </g>
+  </g>
+</svg>

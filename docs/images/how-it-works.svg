@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560"
+  role="img" aria-labelledby="steps-title steps-desc" xml:lang="en"
+  font-family='-apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Thai", "Noto Sans JP", Arial, sans-serif'
+  fill="#182839">
+  <title id="steps-title">Find the date order in a spreadsheet</title>
+  <desc id="steps-desc">Send a column of dates to batch interpret. The middle value, 25/03/2027, can only be day first. DMY fits every row. The normalized ISO dates, in order, are 2027-04-03, 2027-03-25 and 2027-05-04.</desc>
+
+  <rect x="1" y="1" width="1278" height="558" rx="30" fill="#fff9ef" stroke="#ebdcc4" stroke-width="2"/>
+  <g id="heading">
+    <rect x="44" y="32" width="46" height="46" rx="12" fill="#b45309"/>
+    <path d="M55 44H79V66H55Z M55 51H79 M55 59H79 M64 51V66"
+      fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+    <text x="108" y="68" font-weight="700" font-size="39" letter-spacing="-1">Fix a spreadsheet column</text>
+    <text x="1234" y="63" text-anchor="end" font-size="22" fill="#47596c">First, check that the source uses one date order.</text>
+  </g>
+
+  <g id="step-headings" font-weight="700">
+    <g fill="#b45309">
+      <circle cx="65" cy="139" r="21"/>
+      <circle cx="488" cy="139" r="21"/>
+      <circle cx="907" cy="139" r="21"/>
+    </g>
+    <g fill="#fff" text-anchor="middle" font-size="24">
+      <text x="65" y="147">1</text>
+      <text x="488" y="147">2</text>
+      <text x="907" y="147">3</text>
+    </g>
+    <g font-size="26">
+      <text x="101" y="148">Send the dates</text>
+      <text x="524" y="148">Find the clue</text>
+      <text x="943" y="148">Read the ISO dates</text>
+    </g>
+    <g stroke="#a9510b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M339 139H433L423 129M433 139L423 149"/>
+      <path d="M751 139H849L839 129M849 139L839 149"/>
+    </g>
+  </g>
+
+  <g id="source-sheet">
+    <rect x="45" y="193" width="348" height="210" rx="14" fill="#eadcc8"/>
+    <rect x="45" y="187" width="348" height="210" rx="14" fill="#fff"/>
+    <path d="M59 187H379Q393 187 393 201V239H45V201Q45 187 59 187Z" fill="#e9edf1"/>
+    <path d="M45 239H393M45 292H393M45 345H393M99 239V397" fill="none" stroke="#dce1e7" stroke-width="2"/>
+    <rect x="45" y="187" width="348" height="210" rx="14" fill="none" stroke="#bec9d3" stroke-width="2"/>
+    <g stroke="#47596c" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M62 204H82V223H62Z M62 210H82 M67 201V206 M77 201V206 M350 210L357 217L364 210"/>
+    </g>
+    <text x="124" y="221" font-size="22" font-weight="650">Ship date</text>
+    <g font-family='Menlo, Consolas, "Liberation Mono", monospace' font-size="26">
+      <text x="124" y="274">03/04/2027</text>
+      <rect x="99" y="292" width="294" height="53" fill="#ffedc8" stroke="#b45309" stroke-width="3"/>
+      <text x="124" y="328" font-weight="700" fill="#793505">25/03/2027</text>
+      <text x="124" y="380">04/05/2027</text>
+    </g>
+    <rect x="387" y="339" width="12" height="12" rx="2" fill="#b45309" stroke="#fff" stroke-width="2"/>
+    <g fill="#637384">
+      <circle cx="72" cy="265" r="4"/>
+      <circle cx="72" cy="318" r="4"/>
+      <circle cx="72" cy="371" r="4"/>
+    </g>
+  </g>
+
+  <g id="order-clue">
+    <path d="M407 318C470 318 448 238 512 238" fill="none" stroke="#b45309" stroke-width="3"
+      stroke-dasharray="5 8" stroke-linecap="round"/>
+    <path d="M527 262L503 287" stroke="#182839" stroke-width="16" stroke-linecap="round"/>
+    <path d="M526 262L502 286" stroke="#47596c" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="555" cy="234" r="43" fill="#fff" stroke="#182839" stroke-width="5"/>
+    <circle cx="555" cy="234" r="35" fill="#ffdc96"/>
+    <text x="555" y="246" text-anchor="middle" font-size="35" font-weight="750" fill="#6d3008">25</text>
+    <text x="616" y="245" font-family='Menlo, Consolas, "Liberation Mono", monospace' font-size="33">/03/2027</text>
+    <text x="640" y="320" text-anchor="middle" font-size="24" font-weight="600">25 can only be the day.</text>
+    <rect x="497" y="342" width="286" height="53" rx="12" fill="#ffedc8" stroke="#e2b475" stroke-width="2"/>
+    <text x="640" y="376" text-anchor="middle" font-size="21" fill="#793505"
+      font-family='Menlo, Consolas, "Liberation Mono", monospace'>"singleOrder": "DMY"</text>
+  </g>
+
+  <g id="iso-sheet">
+    <rect x="887" y="193" width="348" height="210" rx="14" fill="#eadcc8"/>
+    <rect x="887" y="187" width="348" height="210" rx="14" fill="#fff"/>
+    <path d="M901 187H1221Q1235 187 1235 201V239H887V201Q887 187 901 187Z" fill="#e9edf1"/>
+    <path d="M887 239H1235M887 292H1235M887 345H1235" fill="none" stroke="#dce1e7" stroke-width="2"/>
+    <rect x="887" y="187" width="348" height="210" rx="14" fill="none" stroke="#bec9d3" stroke-width="2"/>
+    <g font-family='Menlo, Consolas, "Liberation Mono", monospace'>
+      <text x="918" y="221" font-size="21" font-weight="700">normalized_iso</text>
+      <g id="iso-values" font-size="26">
+        <text x="918" y="274">2027-04-03</text>
+        <text x="918" y="328">2027-03-25</text>
+        <text x="918" y="380">2027-05-04</text>
+      </g>
+    </g>
+    <g fill="#ffedc8">
+      <circle cx="1191" cy="265" r="16"/>
+      <circle cx="1191" cy="318" r="16"/>
+      <circle cx="1191" cy="371" r="16"/>
+    </g>
+    <path d="M1184 265l5 5 9-10M1184 318l5 5 9-10M1184 371l5 5 9-10"
+      stroke="#954309" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <g id="batch-request">
+    <rect x="43" y="432" width="1194" height="100" rx="17" fill="#162638"/>
+    <rect x="69" y="462" width="83" height="40" rx="9" fill="#ffcd73"/>
+    <text x="110" y="489" text-anchor="middle" font-size="19" font-weight="750" fill="#42220b">POST</text>
+    <g font-family='Menlo, Consolas, "Liberation Mono", monospace' font-size="21">
+      <text id="request-url" x="182" y="474" fill="#edf4fb">https://dateclear.nuttakul-sv.workers.dev/v1/interpret?compact=1</text>
+      <text id="request-body" x="182" y="509" fill="#a9e8dd">{"texts":["03/04/2027","25/03/2027","04/05/2027"]}</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640"
+  role="img" aria-labelledby="hero-title hero-desc" xml:lang="en"
+  font-family='-apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Thai", "Noto Sans JP", Arial, sans-serif'>
+  <title id="hero-title">DateClear – which day will the parcel arrive?</title>
+  <desc id="hero-desc">A delivery label reads 03/04/2027. The interpret request returns 2027-04-03 in day-first order and 2027-03-04 in month-first order. For en-GB the likely reading is Saturday, 3 April 2027. Confirm the date with the sender.</desc>
+
+  <rect x="1" y="1" width="1278" height="638" rx="32" fill="#fff9ef" stroke="#ebdcc4" stroke-width="2"/>
+  <g id="identity" fill="#182839">
+    <rect x="48" y="43" width="62" height="62" rx="16" fill="#b45309"/>
+    <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="62" y="59" width="34" height="33" rx="5"/>
+      <path d="M63 69H95 M71 55V63 M87 55V63 M72 79L77 84L87 74"/>
+    </g>
+    <text x="129" y="93" font-size="54" font-weight="750" letter-spacing="-2">DateClear</text>
+    <text x="49" y="145" font-size="24" font-weight="500">See both dates before you plan your day.</text>
+  </g>
+
+  <g id="delivery">
+    <ellipse cx="296" cy="315" rx="216" ry="137" fill="#ffedc8"/>
+    <path d="M118 372C16 372 17 239 97 239H416C501 239 503 189 524 189"
+      fill="none" stroke="#be6b25" stroke-width="3" stroke-dasharray="5 9" stroke-linecap="round"/>
+    <circle cx="40" cy="300" r="8" fill="#fff9ef" stroke="#b45309" stroke-width="4"/>
+    <path d="M507 182a18 18 0 1 1 36 0c0 14-18 32-18 32s-18-18-18-32Z" fill="#b45309"/>
+    <circle cx="525" cy="182" r="7" fill="#fff9ef"/>
+    <ellipse cx="297" cy="437" rx="227" ry="19" fill="#ebd5ae"/>
+
+    <g id="parcel" stroke="#6f3b1b" stroke-width="3" stroke-linejoin="round">
+      <path d="M98 236L177 195H490L411 236Z" fill="#ffdb99"/>
+      <path d="M411 236L490 195V399L411 440Z" fill="#d18843"/>
+      <path d="M98 236H411V440H98Z" fill="#edb96f"/>
+      <path d="M137 216H450" fill="none" stroke-width="2"/>
+      <path d="M222 235L301 196H366L287 235V268L280 264L273 269L266 264L259 269L252 264L245 269L237 264L230 269L222 265Z"
+        fill="#ffe6ad" stroke="none"/>
+      <path d="M98 236H411" fill="none" stroke-width="2"/>
+      <path d="M256 236L335 196" stroke="#cb914f" stroke-width="2"/>
+      <path d="M222 414L230 418L238 413L246 418L254 413L262 418L270 413L278 418L287 413V438H222Z"
+        fill="#ffe6ad" stroke="none"/>
+      <path d="M428 316L472 293V345L428 368Z" fill="none" stroke-width="2.5"/>
+      <path d="M440 350V323L434 334M440 323L446 328M460 340V313L454 324M460 313L466 318M436 356L466 340"
+        fill="none" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M108 247V428H144M402 246V426" stroke="#f9d096" stroke-width="3" fill="none"/>
+    </g>
+
+    <g id="shipping-label">
+      <rect x="126" y="266" width="266" height="150" rx="8" fill="#9f5b26"/>
+      <rect x="122" y="261" width="266" height="150" rx="8" fill="#fffefa" stroke="#8d5425" stroke-width="2"/>
+      <g fill="none" stroke="#344454" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M143 294V279H163V294H151M163 283H170L176 289V294H173M163 294H167"/>
+        <circle cx="148" cy="295" r="3" fill="#fffefa"/>
+        <circle cx="170" cy="295" r="3" fill="#fffefa"/>
+      </g>
+      <text x="190" y="295" font-size="17" font-weight="700" letter-spacing="1.5" fill="#344454">DELIVER BY</text>
+      <path d="M124 308H386" stroke="#d1cdc5" stroke-width="2"/>
+      <text id="parcel-date" x="255" y="351" font-size="39" font-weight="750" text-anchor="middle" fill="#182839">03/04/2027</text>
+      <g id="barcode" fill="none" stroke="#344454">
+        <path d="M145 369v24m6-24v24m7-24v24m11-24v24m6-24v24m14-24v24m7-24v24m6-24v24m13-24v24m10-24v24m6-24v24m12-24v24m9-24v24m11-24v24m5-24v24m13-24v24m5-24v24m11-24v24m9-24v24m13-24v24m6-24v24m11-24v24m9-24v24m14-24v24m6-24v24" stroke-width="2"/>
+        <path d="M163 369v24m19-24v24m26-24v24m29-24v24m21-24v24m16-24v24m18-24v24m20-24v24m18-24v24m22-24v24" stroke-width="6"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="possible-dates" text-anchor="middle">
+    <path d="M294 457V477M153 494V486Q153 477 162 477H426Q435 477 435 486V494" fill="none" stroke="#ba7235" stroke-width="3"/>
+    <rect x="42" y="501" width="218" height="99" rx="15" fill="#eedfc9"/>
+    <rect x="328" y="501" width="218" height="99" rx="15" fill="#eedfc9"/>
+    <g fill="#fff" stroke="#dfc8a8" stroke-width="2">
+      <rect x="42" y="494" width="218" height="99" rx="15"/>
+      <rect x="328" y="494" width="218" height="99" rx="15"/>
+    </g>
+    <g fill="#954309" font-size="19" font-weight="650">
+      <text x="151" y="528">en-GB</text>
+      <text x="437" y="528">en-US</text>
+    </g>
+    <g fill="#182839" font-size="25" font-weight="700">
+      <text id="british" x="151" y="568">3 April 2027</text>
+      <text id="american" x="437" y="568">March 4, 2027</text>
+    </g>
+    <circle cx="294" cy="544" r="25" fill="#ffcd73"/>
+    <text x="294" y="556" fill="#6d3008" font-size="35" font-weight="750">?</text>
+  </g>
+
+  <g id="api">
+    <rect x="589" y="44" width="655" height="568" rx="24" fill="#e6d9c4"/>
+    <rect x="581" y="36" width="663" height="568" rx="24" fill="#162638"/>
+    <g id="request">
+      <rect x="612" y="71" width="70" height="42" rx="10" fill="#ffcd73"/>
+      <text x="647" y="99" text-anchor="middle" font-size="20" font-weight="750" fill="#42220b">GET</text>
+      <g id="request-url" fill="#f6f9fc" font-size="19" font-family='Menlo, Consolas, "Liberation Mono", monospace'>
+        <text x="701" y="85">https://dateclear.nuttakul-sv.workers.dev</text>
+        <text x="701" y="116">/v1/interpret?text=03/04/2027&amp;locale=en-GB</text>
+      </g>
+      <path d="M613 153H1212" stroke="#455568" stroke-width="2"/>
+    </g>
+    <g id="response">
+      <path d="M622 177V196M614 188L622 196L630 188" stroke="#ffcd73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="645" y="196" font-size="24" font-weight="700" fill="#fff">Response</text>
+      <text x="1210" y="195" font-size="18" text-anchor="end" fill="#bdccda">Selected fields</text>
+      <g id="response-json" font-family='Menlo, Consolas, "Liberation Mono", monospace'
+        font-size="20" fill="#edf4fb">
+        <text x="613" y="237">{</text>
+        <text x="637" y="266">"ambiguous": <tspan fill="#ffcd73">true</tspan>,</text>
+        <text x="637" y="295">"readings": [</text>
+        <text x="661" y="324">{"order": <tspan fill="#ffcd73">"DMY"</tspan>, "date": <tspan fill="#a9e8dd">"2027-04-03"</tspan>},</text>
+        <text x="661" y="353">{"order": <tspan fill="#ffcd73">"MDY"</tspan>, "date": <tspan fill="#a9e8dd">"2027-03-04"</tspan>}</text>
+        <text x="637" y="382">],</text>
+        <text x="637" y="411">"likely": {"order": <tspan fill="#ffcd73">"DMY"</tspan>},</text>
+        <text x="637" y="440">"locale": <tspan fill="#ffcd73">"en-GB"</tspan></text>
+        <text x="613" y="469">}</text>
+      </g>
+    </g>
+    <g id="rewrite">
+      <rect x="611" y="493" width="603" height="84" rx="14" fill="#ffedc8"/>
+      <text x="636" y="525" fill="#863b08" font-size="18" font-weight="600">Likely for en-GB · Confirm with the sender</text>
+      <text id="likely-label" x="636" y="560" fill="#182839" font-size="29" font-weight="700">Saturday, 3 April 2027</text>
+    </g>
+  </g>
+</svg>

@@ -7,6 +7,8 @@ Detect ambiguous numeric dates, list every reading, and rewrite dates clearly in
 [![CI](https://github.com/nuttakulsv/dateclear/actions/workflows/ci.yml/badge.svg)](https://github.com/nuttakulsv/dateclear/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![A parcel label reads 03/04/2027. DateClear returns both dates and suggests Saturday, 3 April 2027 for en-GB.](docs/images/hero.svg)
+
 [Why](#why) · [Quick start](#quick-start) · [Endpoints](#endpoint-reference) ·
 [Versioning](#versioning-and-deprecation) · [Parameters](#parameters) · [Errors](#errors) · [Limits](#limits--fair-use) ·
 [Privacy](#privacy) · [Local setup](#run-locally) · [Deploy](#deploy)
@@ -383,15 +385,17 @@ reading is valid, preferring BE when Thai input meets the auto rule. Without a
 locale, detected Thai BE input receives a preference using Intl Thai order.
 A preference is not proof of the writer's intent.
 
+![The row 25/03/2027 identifies day-first order, so the batch API converts 03/04/2027 to 2027-04-03.](docs/images/how-it-works.svg)
+
 A batch has 1–100 nonempty strings in `texts`. Shared settings belong in the JSON
 body. Malformed batch structure returns a request error; unsupported date syntax
 is a per-item error. Recognized numeric syntax with no valid calendar reading
 returns `valid: false` and `invalidReadings` instead of throwing.
 
 ```sh
-curl -X POST "$BASE_URL/v1/interpret?pretty=1" \
+curl -X POST "$BASE_URL/v1/interpret?compact=1" \
   -H 'Content-Type: application/json' \
-  -d '{"texts":["03/04/2027","25/03/2027"],"locale":"en-GB","today":"2026-12-11"}'
+  -d '{"texts":["03/04/2027","25/03/2027","04/05/2027"]}'
 ```
 
 The summary includes `total`, `valid`, `invalid`, `ambiguous`, `consistentOrders`,
@@ -433,6 +437,8 @@ Exported cells starting with `=`, `+`, `-`, `@`, tab or carriage return
 receive a leading apostrophe before quoting.
 
 ### Calendar calculations
+
+![3 April 2027 in Thai Buddhist, Japanese, Persian and Umm al-Qura calendars. In Saudi Arabia, one business day after Thursday is Sunday.](docs/images/worldwide.svg)
 
 Date arithmetic uses UTC midnight. On `/v1/add`, add signed months first
 (clamp to the end of the destination month), then calendar days, then
@@ -612,6 +618,7 @@ Use `http://localhost:8787` as BASE_URL while developing.
 Run `node scripts/capture-examples.mjs` to refresh the README and OpenAPI
 examples from local responses. Time-dependent examples are snapshots.
 The tests call the Hono app directly and do not require a Workers runtime.
+The illustration test uses Python 3’s standard XML parser. No Python packages are needed.
 For the bounded verification run, use `npx vitest run --maxWorkers=4`.
 
 ### Release checks
