@@ -72,8 +72,8 @@ for (const [tag, indices] of Object.entries(data.tags)) {
 }
 // Compile both Latin and non-Latin matchers during isolate initialization.
 for (const [pattern] of layouts.values()) {
-  pattern.expression.test('3 April 2027');
-  pattern.expression.test('3 เมษายน 2570');
+  void pattern.expression.test('3 April 2027');
+  void pattern.expression.test('3 เมษายน 2570');
 }
 
 function matchLayout(value: string, patterns: Pattern[], language?: string): Candidate[] | undefined {

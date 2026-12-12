@@ -47,7 +47,7 @@ async function bench(label, path, body, expected = 200, padTo = 0) {
   times.sort((a, b) => a - b);
   const metrics = [
     first,
-    times.reduce((a, b) => a + b) / rounds,
+    times.reduce((a, b) => a + b, 0) / rounds,
     times[Math.ceil(rounds * 0.95) - 1],
     times[Math.ceil(rounds * 0.99) - 1],
     times.at(-1),
