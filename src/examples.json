@@ -1,0 +1,4579 @@
+{
+  "documentation": "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>DateClear — read, format and compare dates</title>",
+  "specification": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "DateClear",
+      "version": "1.4.0",
+      "description": "Read ambiguous dates, fix spreadsheet columns, format calendars and calculate dates. Gregorian ISO values, localized Intl labels, UTC date arithmetic and explicit source rules. 120 requests per minute per IP address, counted separately in each Cloudflare location; over the limit you get 429 with Retry-After. The application processes requests in memory. It does not write submitted data or IP addresses to an application database or application logs. Your IP address is used for short-lived rate limiting. Cloudflare, our infrastructure provider, may process network and request metadata under its own privacy and security policies. Avoid including sensitive information in URLs.",
+      "contact": {
+        "name": "nuttakulsv",
+        "url": "https://github.com/nuttakulsv/dateclear"
+      },
+      "license": {
+        "name": "MIT",
+        "identifier": "MIT"
+      }
+    },
+    "servers": [
+      {
+        "url": "https://dateclear.nuttakul-sv.workers.dev"
+      },
+      {
+        "url": "/"
+      }
+    ]
+  },
+  "textSummary": "DateClear 1.4.0 reads dates, fixes spreadsheet columns, writes calendar labels and calculates date spans.\nBase URL: https://dateclear.nuttakul-sv.workers.dev\nGET /v1/health — service status and version\nGET /v1/interpret?text=03%2F04%2F2027&today=2026-12-11 — readings and matched rule. Also accepts unix=1806710400 or excel=46480 instead of text.\nPOST /v1/interpret — JSON {\"texts\":[\"03/04/2027\"],\"today\":\"2026-12-11\"}; shared input_format, locale, numbering_system, tz, pivot, era, allow_timestamp (boolean) and excel_system optional. Each row keeps digit-normalized text in normalized and adds normalized_iso (ISO or null), resolution and requires_confirmation. CSV rows leave unconfirmed dates blank. Use ?compact=1 for dates, orders and resolution without labels or CSV.\nGET /v1/format?date=2027-04-03&locale=fr-FR&style=all — locale formats; optional calendar from Intl.supportedValuesOf(\"calendar\"), default gregory\nGET /v1/calendars?date=2027-04-03&locale=en — every supported calendar with an unambiguous label\nGET /v1/convert?text=03%2F04%2F2027&from=en-US&to=en-GB — apply source order and format for destination\nGET /v1/locales?locale=en — curated tags, English/native/localized names, numbering systems and samples\nGET /v1/now?tz=Europe/Paris&locale=fr — local date, time, current UTC offset and clear label\nGET /v1/timezones?locale=en — current offsets and localized IANA zones grouped by region. Continue with offset=next_offset until null\nGET /v1/add?date=2027-01-31&months=1&days=0&business_days=0 — clamp months, add days, then business days\nGET /v1/locale?locale=ja-JP — numeric order and week metadata\nGET /v1/info?date=2027-04-03&locale=en — weekday, ISO week and calendar facts\nGET /v1/diff?from=2026-12-11&to=2027-04-03 — signed days, calendar span and weekdays\nGET /v1/validate?date=2027-02-29 — validity and precise reason\ninput_format=auto treats YYYY-MM-DD strictly as Gregorian ISO, including invalid dates. iso requires that shape, numeric permits alternate orders. A locale can distinguish month names shared across languages. Confirm two-digit years and conflicting spreadsheet dates. Date text includes names and weekdays, ISO date-times (keep written date and report time/offset), week and ordinal dates, RFC/HTTP dates, Japanese eras and ROC. Bare 10/13-digit timestamps require allow_timestamp=1. excel_system defaults to 1900 (serial 60 is invalid), or use 1904. tz sets the date for implicit today. Use numbering_system or locale -u-nu- for localized digits. style=all includes rfc2822, excel and unix.\nEra option on interpret (GET and batch POST) and convert: auto (default), ce or be. auto preserves CE and adds BE when an explicit year is >=2400 and Thai digits, an Intl Thai month name or a th-language locale is present; prefer BE. BE converts to CE by subtracting 543. Two-digit BE years use the CE pivot window shifted by 543. Reading era labels describe input; ISO dates stay Gregorian. Format calendar changes output only; style=iso and formats.iso remain Gregorian.\nLimits: Gregorian years 1–9999; 96 characters per date text, 100 rows per batch (422 WORK_LIMIT_EXCEEDED above 100), 102400-byte bodies. No key, free, CORS enabled. add and diff use locale weekends, or weekend=SA, fri,sat, 5,6 or none. holidays accepts up to 100 comma-separated ISO dates. Two-digit years use a 100-year window starting at pivot, default today year minus 50 (clamped at supported bounds).\nLocale lookup removes unsupported subtags down to en. See locale and locale_requested. Errors include code, message, field, pointer and docs.\nCache: health, errors, POST and calculations use no-store. Public references support ETag and If-None-Match. Locale and calendar references have a one-hour TTL. Zone snapshots refresh each minute. Public docs have a five-minute TTL. Unexpected failures return 500.\nRate limit: 120 requests per minute per IP address, counted separately in each Cloudflare location; over the limit you get 429 with Retry-After. Retry-After is 60 seconds; limited responses use no-store. Applies to /v1/* except GET /v1/health and OPTIONS preflight. Missing or failing limiter bindings allow the request.\nPrivacy: The application processes requests in memory. It does not write submitted data or IP addresses to an application database or application logs. Your IP address is used for short-lived rate limiting. Cloudflare, our infrastructure provider, may process network and request metadata under its own privacy and security policies. Avoid including sensitive information in URLs.\nDocumentation: /openapi.json\nRepository: https://github.com/nuttakulsv/dateclear\n",
+  "health": {
+    "status": "ok",
+    "version": "1.4.0"
+  },
+  "interpret": {
+    "text": "03/04/2027",
+    "normalized": "03/04/2027",
+    "rule": "NUMERIC_DATE",
+    "valid": true,
+    "ambiguous": true,
+    "readings": [
+      {
+        "order": "DMY",
+        "era": "CE",
+        "date": "2027-04-03",
+        "weekday": "Saturday",
+        "label": "Saturday, 3 April 2027",
+        "centuryInferred": false,
+        "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+      },
+      {
+        "order": "MDY",
+        "era": "CE",
+        "date": "2027-03-04",
+        "weekday": "Thursday",
+        "label": "Thursday, 4 March 2027",
+        "centuryInferred": false,
+        "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+      }
+    ],
+    "invalidReadings": [
+      {
+        "order": "YMD",
+        "era": "CE",
+        "reason": "Day and month fields must have at most two digits."
+      },
+      {
+        "order": "YDM",
+        "era": "CE",
+        "reason": "Day and month fields must have at most two digits."
+      }
+    ],
+    "likely": {
+      "order": "DMY",
+      "era": "CE",
+      "date": "2027-04-03",
+      "weekday": "Saturday",
+      "label": "Saturday, 3 April 2027",
+      "centuryInferred": false,
+      "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+    },
+    "confidence": "Ambiguous: more than one calendar date is valid. A locale preference is not proof of the intended date.",
+    "locale": "en-GB"
+  },
+  "interpretBatch": {
+    "results": [
+      {
+        "text": "03/04/2027",
+        "normalized": "03/04/2027",
+        "rule": "NUMERIC_DATE",
+        "valid": true,
+        "ambiguous": true,
+        "readings": [
+          {
+            "order": "DMY",
+            "era": "CE",
+            "date": "2027-04-03",
+            "weekday": "Saturday",
+            "label": "Saturday, April 3, 2027",
+            "centuryInferred": false,
+            "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+          },
+          {
+            "order": "MDY",
+            "era": "CE",
+            "date": "2027-03-04",
+            "weekday": "Thursday",
+            "label": "Thursday, March 4, 2027",
+            "centuryInferred": false,
+            "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+          }
+        ],
+        "invalidReadings": [
+          {
+            "order": "YMD",
+            "era": "CE",
+            "reason": "Day and month fields must have at most two digits."
+          },
+          {
+            "order": "YDM",
+            "era": "CE",
+            "reason": "Day and month fields must have at most two digits."
+          }
+        ],
+        "likely": null,
+        "confidence": "Ambiguous: more than one calendar date is valid. A locale preference is not proof of the intended date.",
+        "normalizedInput": "03/04/2027",
+        "normalized_iso": "2027-04-03",
+        "resolution": "column_order",
+        "requires_confirmation": false
+      },
+      {
+        "text": "25/03/2027",
+        "normalized": "25/03/2027",
+        "rule": "NUMERIC_DATE",
+        "valid": true,
+        "ambiguous": false,
+        "readings": [
+          {
+            "order": "DMY",
+            "era": "CE",
+            "date": "2027-03-25",
+            "weekday": "Thursday",
+            "label": "Thursday, March 25, 2027",
+            "centuryInferred": false,
+            "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+          }
+        ],
+        "invalidReadings": [
+          {
+            "order": "MDY",
+            "era": "CE",
+            "reason": "Month 25 does not exist."
+          },
+          {
+            "order": "YMD",
+            "era": "CE",
+            "reason": "Day and month fields must have at most two digits."
+          },
+          {
+            "order": "YDM",
+            "era": "CE",
+            "reason": "Day and month fields must have at most two digits."
+          }
+        ],
+        "likely": null,
+        "confidence": "Unambiguous: only one supported reading produces a valid date.",
+        "normalizedInput": "25/03/2027",
+        "normalized_iso": "2027-03-25",
+        "resolution": "unambiguous",
+        "requires_confirmation": false
+      }
+    ],
+    "csv": [
+      [
+        "03/04/2027",
+        "2027-04-03",
+        "resolved"
+      ],
+      [
+        "25/03/2027",
+        "2027-03-25",
+        "resolved"
+      ]
+    ],
+    "summary": {
+      "total": 2,
+      "valid": 2,
+      "invalid": 0,
+      "ambiguous": 1,
+      "consistentOrders": [
+        "DMY"
+      ],
+      "singleOrder": "DMY",
+      "explanation": "A shared order must fit every numeric and named-month row. Invalid rows prevent a shared order. Explicit formats resolve independently."
+    },
+    "locale": "en"
+  },
+  "format": {
+    "date": "2027-04-03",
+    "locale": "ja-JP",
+    "calendar": "japanese",
+    "style": "all",
+    "formats": {
+      "long": "令和9年4月3日",
+      "medium": "令和9年4月3日",
+      "short": "R9/4/3",
+      "full": "令和9年4月3日土曜日",
+      "unambiguous": "令和9年4月3日",
+      "iso": "2027-04-03",
+      "rfc2822": "Sat, 03 Apr 2027 00:00:00 +0000",
+      "excel": 46480,
+      "unix": 1806710400
+    }
+  },
+  "calendars": {
+    "date": "2027-04-03",
+    "locale": "en",
+    "calendars": [
+      {
+        "calendar": "buddhist",
+        "formatted": "Apr 3, 2570 BE"
+      },
+      {
+        "calendar": "chinese",
+        "formatted": "Mo2 27, 2027"
+      },
+      {
+        "calendar": "coptic",
+        "formatted": "Baramhat 25, 1743 AM"
+      },
+      {
+        "calendar": "dangi",
+        "formatted": "Mo2 27, 2027"
+      },
+      {
+        "calendar": "ethioaa",
+        "formatted": "Megabit 25, 7519 AA"
+      },
+      {
+        "calendar": "ethiopic",
+        "formatted": "Megabit 25, 2019 AM"
+      },
+      {
+        "calendar": "gregory",
+        "formatted": "Apr 3, 2027"
+      },
+      {
+        "calendar": "hebrew",
+        "formatted": "25 Adar II 5787 AM"
+      },
+      {
+        "calendar": "indian",
+        "formatted": "Chaitra 13, 1949 Śaka"
+      },
+      {
+        "calendar": "islamic",
+        "formatted": "Shaw. 26, 1448 AH"
+      },
+      {
+        "calendar": "islamic-civil",
+        "formatted": "Shaw. 25, 1448 AH"
+      },
+      {
+        "calendar": "islamic-rgsa",
+        "formatted": "Shaw. 26, 1448 AH"
+      },
+      {
+        "calendar": "islamic-tbla",
+        "formatted": "Shaw. 26, 1448 AH"
+      },
+      {
+        "calendar": "islamic-umalqura",
+        "formatted": "Shaw. 26, 1448 AH"
+      },
+      {
+        "calendar": "iso8601",
+        "formatted": "2027 Apr 3"
+      },
+      {
+        "calendar": "japanese",
+        "formatted": "Apr 3, 9 Reiwa"
+      },
+      {
+        "calendar": "persian",
+        "formatted": "Farvardin 14, 1406 AP"
+      },
+      {
+        "calendar": "roc",
+        "formatted": "Apr 3, 116 Minguo"
+      }
+    ]
+  },
+  "locales": {
+    "locale": "en",
+    "locales": [
+      {
+        "tag": "en-US",
+        "englishName": "American English",
+        "nativeName": "American English",
+        "name": "American English",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-GB",
+        "englishName": "British English",
+        "nativeName": "British English",
+        "name": "British English",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-CA",
+        "englishName": "Canadian English",
+        "nativeName": "Canadian English",
+        "name": "Canadian English",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-AU",
+        "englishName": "Australian English",
+        "nativeName": "Australian English",
+        "name": "Australian English",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-NZ",
+        "englishName": "English (New Zealand)",
+        "nativeName": "English (New Zealand)",
+        "name": "English (New Zealand)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-IE",
+        "englishName": "English (Ireland)",
+        "nativeName": "English (Ireland)",
+        "name": "English (Ireland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-ZA",
+        "englishName": "English (South Africa)",
+        "nativeName": "English (South Africa)",
+        "name": "English (South Africa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "en-NG",
+        "englishName": "English (Nigeria)",
+        "nativeName": "English (Nigeria)",
+        "name": "English (Nigeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-KE",
+        "englishName": "English (Kenya)",
+        "nativeName": "English (Kenya)",
+        "name": "English (Kenya)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-GH",
+        "englishName": "English (Ghana)",
+        "nativeName": "English (Ghana)",
+        "name": "English (Ghana)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-IN",
+        "englishName": "English (India)",
+        "nativeName": "English (India)",
+        "name": "English (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "en-SG",
+        "englishName": "English (Singapore)",
+        "nativeName": "English (Singapore)",
+        "name": "English (Singapore)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-PH",
+        "englishName": "English (Philippines)",
+        "nativeName": "English (Philippines)",
+        "name": "English (Philippines)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-JM",
+        "englishName": "English (Jamaica)",
+        "nativeName": "English (Jamaica)",
+        "name": "English (Jamaica)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-TT",
+        "englishName": "English (Trinidad & Tobago)",
+        "nativeName": "English (Trinidad & Tobago)",
+        "name": "English (Trinidad & Tobago)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "en-BZ",
+        "englishName": "English (Belize)",
+        "nativeName": "English (Belize)",
+        "name": "English (Belize)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "fr-FR",
+        "englishName": "French (France)",
+        "nativeName": "français (France)",
+        "name": "French (France)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-CA",
+        "englishName": "Canadian French",
+        "nativeName": "français canadien",
+        "name": "Canadian French",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-BE",
+        "englishName": "French (Belgium)",
+        "nativeName": "français (Belgique)",
+        "name": "French (Belgium)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-CH",
+        "englishName": "Swiss French",
+        "nativeName": "français suisse",
+        "name": "Swiss French",
+        "numberingSystem": "latn",
+        "sampleNumber": "123'456,78"
+      },
+      {
+        "tag": "fr-LU",
+        "englishName": "French (Luxembourg)",
+        "nativeName": "français (Luxembourg)",
+        "name": "French (Luxembourg)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "fr-SN",
+        "englishName": "French (Senegal)",
+        "nativeName": "français (Sénégal)",
+        "name": "French (Senegal)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-CI",
+        "englishName": "French (Côte d’Ivoire)",
+        "nativeName": "français (Côte d’Ivoire)",
+        "name": "French (Côte d’Ivoire)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-CM",
+        "englishName": "French (Cameroon)",
+        "nativeName": "français (Cameroun)",
+        "name": "French (Cameroon)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-MA",
+        "englishName": "French (Morocco)",
+        "nativeName": "français (Maroc)",
+        "name": "French (Morocco)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "fr-TN",
+        "englishName": "French (Tunisia)",
+        "nativeName": "français (Tunisie)",
+        "name": "French (Tunisia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-DZ",
+        "englishName": "French (Algeria)",
+        "nativeName": "français (Algérie)",
+        "name": "French (Algeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-CD",
+        "englishName": "French (Congo - Kinshasa)",
+        "nativeName": "français (Congo-Kinshasa)",
+        "name": "French (Congo - Kinshasa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-MG",
+        "englishName": "French (Madagascar)",
+        "nativeName": "français (Madagascar)",
+        "name": "French (Madagascar)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fr-HT",
+        "englishName": "French (Haiti)",
+        "nativeName": "français (Haïti)",
+        "name": "French (Haiti)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "es-ES",
+        "englishName": "European Spanish",
+        "nativeName": "español de España",
+        "name": "European Spanish",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-MX",
+        "englishName": "Mexican Spanish",
+        "nativeName": "español de México",
+        "name": "Mexican Spanish",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-AR",
+        "englishName": "Spanish (Argentina)",
+        "nativeName": "español (Argentina)",
+        "name": "Spanish (Argentina)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-CL",
+        "englishName": "Spanish (Chile)",
+        "nativeName": "español (Chile)",
+        "name": "Spanish (Chile)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-CO",
+        "englishName": "Spanish (Colombia)",
+        "nativeName": "español (Colombia)",
+        "name": "Spanish (Colombia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-PE",
+        "englishName": "Spanish (Peru)",
+        "nativeName": "español (Perú)",
+        "name": "Spanish (Peru)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-EC",
+        "englishName": "Spanish (Ecuador)",
+        "nativeName": "español (Ecuador)",
+        "name": "Spanish (Ecuador)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-BO",
+        "englishName": "Spanish (Bolivia)",
+        "nativeName": "español (Bolivia)",
+        "name": "Spanish (Bolivia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-PY",
+        "englishName": "Spanish (Paraguay)",
+        "nativeName": "español (Paraguay)",
+        "name": "Spanish (Paraguay)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-UY",
+        "englishName": "Spanish (Uruguay)",
+        "nativeName": "español (Uruguay)",
+        "name": "Spanish (Uruguay)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-VE",
+        "englishName": "Spanish (Venezuela)",
+        "nativeName": "español (Venezuela)",
+        "name": "Spanish (Venezuela)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "es-CR",
+        "englishName": "Spanish (Costa Rica)",
+        "nativeName": "español (Costa Rica)",
+        "name": "Spanish (Costa Rica)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "es-PA",
+        "englishName": "Spanish (Panama)",
+        "nativeName": "español (Panamá)",
+        "name": "Spanish (Panama)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-GT",
+        "englishName": "Spanish (Guatemala)",
+        "nativeName": "español (Guatemala)",
+        "name": "Spanish (Guatemala)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-HN",
+        "englishName": "Spanish (Honduras)",
+        "nativeName": "español (Honduras)",
+        "name": "Spanish (Honduras)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-SV",
+        "englishName": "Spanish (El Salvador)",
+        "nativeName": "español (El Salvador)",
+        "name": "Spanish (El Salvador)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-NI",
+        "englishName": "Spanish (Nicaragua)",
+        "nativeName": "español (Nicaragua)",
+        "name": "Spanish (Nicaragua)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-DO",
+        "englishName": "Spanish (Dominican Republic)",
+        "nativeName": "español (República Dominicana)",
+        "name": "Spanish (Dominican Republic)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-PR",
+        "englishName": "Spanish (Puerto Rico)",
+        "nativeName": "español (Puerto Rico)",
+        "name": "Spanish (Puerto Rico)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-CU",
+        "englishName": "Spanish (Cuba)",
+        "nativeName": "español (Cuba)",
+        "name": "Spanish (Cuba)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "es-US",
+        "englishName": "Spanish (United States)",
+        "nativeName": "español (Estados Unidos)",
+        "name": "Spanish (United States)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "pt-BR",
+        "englishName": "Brazilian Portuguese",
+        "nativeName": "português (Brasil)",
+        "name": "Brazilian Portuguese",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "pt-PT",
+        "englishName": "European Portuguese",
+        "nativeName": "português europeu",
+        "name": "European Portuguese",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "pt-AO",
+        "englishName": "Portuguese (Angola)",
+        "nativeName": "português (Angola)",
+        "name": "Portuguese (Angola)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "pt-MZ",
+        "englishName": "Portuguese (Mozambique)",
+        "nativeName": "português (Moçambique)",
+        "name": "Portuguese (Mozambique)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "pt-CV",
+        "englishName": "Portuguese (Cape Verde)",
+        "nativeName": "português (Cabo Verde)",
+        "name": "Portuguese (Cape Verde)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "de-DE",
+        "englishName": "German (Germany)",
+        "nativeName": "Deutsch (Deutschland)",
+        "name": "German (Germany)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "de-AT",
+        "englishName": "Austrian German",
+        "nativeName": "Österreichisches Deutsch",
+        "name": "Austrian German",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "de-CH",
+        "englishName": "Swiss High German",
+        "nativeName": "Schweizer Hochdeutsch",
+        "name": "Swiss High German",
+        "numberingSystem": "latn",
+        "sampleNumber": "123'456.78"
+      },
+      {
+        "tag": "de-LU",
+        "englishName": "German (Luxembourg)",
+        "nativeName": "Deutsch (Luxemburg)",
+        "name": "German (Luxembourg)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "it-IT",
+        "englishName": "Italian (Italy)",
+        "nativeName": "italiano (Italia)",
+        "name": "Italian (Italy)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "it-CH",
+        "englishName": "Italian (Switzerland)",
+        "nativeName": "italiano (Svizzera)",
+        "name": "Italian (Switzerland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123'456.78"
+      },
+      {
+        "tag": "nl-NL",
+        "englishName": "Dutch (Netherlands)",
+        "nativeName": "Nederlands (Nederland)",
+        "name": "Dutch (Netherlands)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "nl-BE",
+        "englishName": "Flemish",
+        "nativeName": "Vlaams",
+        "name": "Flemish",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "sv-SE",
+        "englishName": "Swedish (Sweden)",
+        "nativeName": "svenska (Sverige)",
+        "name": "Swedish (Sweden)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "sv-FI",
+        "englishName": "Swedish (Finland)",
+        "nativeName": "svenska (Finland)",
+        "name": "Swedish (Finland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "da-DK",
+        "englishName": "Danish (Denmark)",
+        "nativeName": "dansk (Danmark)",
+        "name": "Danish (Denmark)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "nb-NO",
+        "englishName": "Norwegian Bokmål (Norway)",
+        "nativeName": "norsk bokmål (Norge)",
+        "name": "Norwegian Bokmål (Norway)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "nn-NO",
+        "englishName": "Norwegian Nynorsk (Norway)",
+        "nativeName": "norsk nynorsk (Noreg)",
+        "name": "Norwegian Nynorsk (Norway)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "fi-FI",
+        "englishName": "Finnish (Finland)",
+        "nativeName": "suomi (Suomi)",
+        "name": "Finnish (Finland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "is-IS",
+        "englishName": "Icelandic (Iceland)",
+        "nativeName": "íslenska (Ísland)",
+        "name": "Icelandic (Iceland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "fo-FO",
+        "englishName": "Faroese (Faroe Islands)",
+        "nativeName": "føroyskt (Føroyar)",
+        "name": "Faroese (Faroe Islands)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "pl-PL",
+        "englishName": "Polish (Poland)",
+        "nativeName": "polski (Polska)",
+        "name": "Polish (Poland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "cs-CZ",
+        "englishName": "Czech (Czechia)",
+        "nativeName": "čeština (Česko)",
+        "name": "Czech (Czechia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "sk-SK",
+        "englishName": "Slovak (Slovakia)",
+        "nativeName": "slovenčina (Slovensko)",
+        "name": "Slovak (Slovakia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "sl-SI",
+        "englishName": "Slovenian (Slovenia)",
+        "nativeName": "slovenščina (Slovenija)",
+        "name": "Slovenian (Slovenia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "hr-HR",
+        "englishName": "Croatian (Croatia)",
+        "nativeName": "hrvatski (Hrvatska)",
+        "name": "Croatian (Croatia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "bs-BA",
+        "englishName": "Bosnian (Bosnia & Herzegovina)",
+        "nativeName": "bosanski (Bosna i Hercegovina)",
+        "name": "Bosnian (Bosnia & Herzegovina)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "sr-RS",
+        "englishName": "Serbian (Serbia)",
+        "nativeName": "српски (Србија)",
+        "name": "Serbian (Serbia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "sr-Latn-RS",
+        "englishName": "Serbian (Latin, Serbia)",
+        "nativeName": "srpski (latinica, Srbija)",
+        "name": "Serbian (Latin, Serbia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "mk-MK",
+        "englishName": "Macedonian (North Macedonia)",
+        "nativeName": "македонски (Северна Македонија)",
+        "name": "Macedonian (North Macedonia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "bg-BG",
+        "englishName": "Bulgarian (Bulgaria)",
+        "nativeName": "български (България)",
+        "name": "Bulgarian (Bulgaria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "ro-RO",
+        "englishName": "Romanian (Romania)",
+        "nativeName": "română (România)",
+        "name": "Romanian (Romania)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "hu-HU",
+        "englishName": "Hungarian (Hungary)",
+        "nativeName": "magyar (Magyarország)",
+        "name": "Hungarian (Hungary)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "sq-AL",
+        "englishName": "Albanian (Albania)",
+        "nativeName": "shqip (Shqipëri)",
+        "name": "Albanian (Albania)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "el-GR",
+        "englishName": "Greek (Greece)",
+        "nativeName": "Ελληνικά (Ελλάδα)",
+        "name": "Greek (Greece)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "tr-TR",
+        "englishName": "Turkish (Türkiye)",
+        "nativeName": "Türkçe (Türkiye)",
+        "name": "Turkish (Türkiye)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "az-AZ",
+        "englishName": "Azerbaijani (Azerbaijan)",
+        "nativeName": "azərbaycan (Azərbaycan)",
+        "name": "Azerbaijani (Azerbaijan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "uz-UZ",
+        "englishName": "Uzbek (Uzbekistan)",
+        "nativeName": "o‘zbek (Oʻzbekiston)",
+        "name": "Uzbek (Uzbekistan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "kk-KZ",
+        "englishName": "Kazakh (Kazakhstan)",
+        "nativeName": "қазақ тілі (Қазақстан)",
+        "name": "Kazakh (Kazakhstan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "ky-KG",
+        "englishName": "Kyrgyz (Kyrgyzstan)",
+        "nativeName": "кыргызча (Кыргызстан)",
+        "name": "Kyrgyz (Kyrgyzstan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "tk-TM",
+        "englishName": "Turkmen (Turkmenistan)",
+        "nativeName": "türkmen dili (Türkmenistan)",
+        "name": "Turkmen (Turkmenistan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "ru-RU",
+        "englishName": "Russian (Russia)",
+        "nativeName": "русский (Россия)",
+        "name": "Russian (Russia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "ru-KZ",
+        "englishName": "Russian (Kazakhstan)",
+        "nativeName": "русский (Казахстан)",
+        "name": "Russian (Kazakhstan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "uk-UA",
+        "englishName": "Ukrainian (Ukraine)",
+        "nativeName": "українська (Україна)",
+        "name": "Ukrainian (Ukraine)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "be-BY",
+        "englishName": "Belarusian (Belarus)",
+        "nativeName": "беларуская (Беларусь)",
+        "name": "Belarusian (Belarus)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "lt-LT",
+        "englishName": "Lithuanian (Lithuania)",
+        "nativeName": "lietuvių (Lietuva)",
+        "name": "Lithuanian (Lithuania)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "lv-LV",
+        "englishName": "Latvian (Latvia)",
+        "nativeName": "latviešu (Latvija)",
+        "name": "Latvian (Latvia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "et-EE",
+        "englishName": "Estonian (Estonia)",
+        "nativeName": "eesti (Eesti)",
+        "name": "Estonian (Estonia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "ka-GE",
+        "englishName": "Georgian (Georgia)",
+        "nativeName": "ქართული (საქართველო)",
+        "name": "Georgian (Georgia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "hy-AM",
+        "englishName": "Armenian (Armenia)",
+        "nativeName": "հայերեն (Հայաստան)",
+        "name": "Armenian (Armenia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "he-IL",
+        "englishName": "Hebrew (Israel)",
+        "nativeName": "עברית (ישראל)",
+        "name": "Hebrew (Israel)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ar-EG",
+        "englishName": "Arabic (Egypt)",
+        "nativeName": "العربية (مصر)",
+        "name": "Arabic (Egypt)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-SA",
+        "englishName": "Arabic (Saudi Arabia)",
+        "nativeName": "العربية (المملكة العربية السعودية)",
+        "name": "Arabic (Saudi Arabia)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-AE",
+        "englishName": "Arabic (United Arab Emirates)",
+        "nativeName": "العربية (الإمارات العربية المتحدة)",
+        "name": "Arabic (United Arab Emirates)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ar-JO",
+        "englishName": "Arabic (Jordan)",
+        "nativeName": "العربية (الأردن)",
+        "name": "Arabic (Jordan)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-LB",
+        "englishName": "Arabic (Lebanon)",
+        "nativeName": "العربية (لبنان)",
+        "name": "Arabic (Lebanon)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-IQ",
+        "englishName": "Arabic (Iraq)",
+        "nativeName": "العربية (العراق)",
+        "name": "Arabic (Iraq)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-KW",
+        "englishName": "Arabic (Kuwait)",
+        "nativeName": "العربية (الكويت)",
+        "name": "Arabic (Kuwait)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-QA",
+        "englishName": "Arabic (Qatar)",
+        "nativeName": "العربية (قطر)",
+        "name": "Arabic (Qatar)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "ar-MA",
+        "englishName": "Arabic (Morocco)",
+        "nativeName": "العربية (المغرب)",
+        "name": "Arabic (Morocco)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ar-DZ",
+        "englishName": "Arabic (Algeria)",
+        "nativeName": "العربية (الجزائر)",
+        "name": "Arabic (Algeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ar-TN",
+        "englishName": "Arabic (Tunisia)",
+        "nativeName": "العربية (تونس)",
+        "name": "Arabic (Tunisia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ar-LY",
+        "englishName": "Arabic (Libya)",
+        "nativeName": "العربية (ليبيا)",
+        "name": "Arabic (Libya)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ar-SD",
+        "englishName": "Arabic (Sudan)",
+        "nativeName": "العربية (السودان)",
+        "name": "Arabic (Sudan)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "fa-IR",
+        "englishName": "Persian (Iran)",
+        "nativeName": "فارسی (ایران)",
+        "name": "Persian (Iran)",
+        "numberingSystem": "arabext",
+        "sampleNumber": "۱۲۳٬۴۵۶٫۷۸"
+      },
+      {
+        "tag": "fa-AF",
+        "englishName": "Dari",
+        "nativeName": "دری",
+        "name": "Dari",
+        "numberingSystem": "arabext",
+        "sampleNumber": "۱۲۳٬۴۵۶٫۷۸"
+      },
+      {
+        "tag": "ur-PK",
+        "englishName": "Urdu (Pakistan)",
+        "nativeName": "اردو (پاکستان)",
+        "name": "Urdu (Pakistan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ur-IN",
+        "englishName": "Urdu (India)",
+        "nativeName": "اردو (بھارت)",
+        "name": "Urdu (India)",
+        "numberingSystem": "arabext",
+        "sampleNumber": "۱۲۳٬۴۵۶٫۷۸"
+      },
+      {
+        "tag": "ps-AF",
+        "englishName": "Pashto (Afghanistan)",
+        "nativeName": "پښتو (افغانستان)",
+        "name": "Pashto (Afghanistan)",
+        "numberingSystem": "arabext",
+        "sampleNumber": "۱۲۳٬۴۵۶٫۷۸"
+      },
+      {
+        "tag": "hi-IN",
+        "englishName": "Hindi (India)",
+        "nativeName": "हिन्दी (भारत)",
+        "name": "Hindi (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "bn-BD",
+        "englishName": "Bangla (Bangladesh)",
+        "nativeName": "বাংলা (বাংলাদেশ)",
+        "name": "Bangla (Bangladesh)",
+        "numberingSystem": "beng",
+        "sampleNumber": "১,২৩,৪৫৬.৭৮"
+      },
+      {
+        "tag": "bn-IN",
+        "englishName": "Bangla (India)",
+        "nativeName": "বাংলা (ভারত)",
+        "name": "Bangla (India)",
+        "numberingSystem": "beng",
+        "sampleNumber": "১,২৩,৪৫৬.৭৮"
+      },
+      {
+        "tag": "pa-IN",
+        "englishName": "Punjabi (India)",
+        "nativeName": "ਪੰਜਾਬੀ (ਭਾਰਤ)",
+        "name": "Punjabi (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "gu-IN",
+        "englishName": "Gujarati (India)",
+        "nativeName": "ગુજરાતી (ભારત)",
+        "name": "Gujarati (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "mr-IN",
+        "englishName": "Marathi (India)",
+        "nativeName": "मराठी (भारत)",
+        "name": "Marathi (India)",
+        "numberingSystem": "deva",
+        "sampleNumber": "१,२३,४५६.७८"
+      },
+      {
+        "tag": "ne-NP",
+        "englishName": "Nepali (Nepal)",
+        "nativeName": "नेपाली (नेपाल)",
+        "name": "Nepali (Nepal)",
+        "numberingSystem": "deva",
+        "sampleNumber": "१,२३,४५६.७८"
+      },
+      {
+        "tag": "si-LK",
+        "englishName": "Sinhala (Sri Lanka)",
+        "nativeName": "සිංහල (ශ්‍රී ලංකාව)",
+        "name": "Sinhala (Sri Lanka)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ta-IN",
+        "englishName": "Tamil (India)",
+        "nativeName": "தமிழ் (இந்தியா)",
+        "name": "Tamil (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "ta-LK",
+        "englishName": "Tamil (Sri Lanka)",
+        "nativeName": "தமிழ் (இலங்கை)",
+        "name": "Tamil (Sri Lanka)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "te-IN",
+        "englishName": "Telugu (India)",
+        "nativeName": "తెలుగు (భారతదేశం)",
+        "name": "Telugu (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "kn-IN",
+        "englishName": "Kannada (India)",
+        "nativeName": "ಕನ್ನಡ (ಭಾರತ)",
+        "name": "Kannada (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ml-IN",
+        "englishName": "Malayalam (India)",
+        "nativeName": "മലയാളം (ഇന്ത്യ)",
+        "name": "Malayalam (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "or-IN",
+        "englishName": "Odia (India)",
+        "nativeName": "ଓଡ଼ିଆ (ଭାରତ)",
+        "name": "Odia (India)",
+        "numberingSystem": "latn",
+        "sampleNumber": "1,23,456.78"
+      },
+      {
+        "tag": "as-IN",
+        "englishName": "Assamese (India)",
+        "nativeName": "অসমীয়া (ভাৰত)",
+        "name": "Assamese (India)",
+        "numberingSystem": "beng",
+        "sampleNumber": "১,২৩,৪৫৬.৭৮"
+      },
+      {
+        "tag": "zh-CN",
+        "englishName": "Chinese (China)",
+        "nativeName": "中文（中国）",
+        "name": "Chinese (China)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "zh-TW",
+        "englishName": "Chinese (Taiwan)",
+        "nativeName": "中文（台灣）",
+        "name": "Chinese (Taiwan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "zh-HK",
+        "englishName": "Chinese (Hong Kong SAR China)",
+        "nativeName": "中文（中國香港特別行政區）",
+        "name": "Chinese (Hong Kong SAR China)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "zh-SG",
+        "englishName": "Chinese (Singapore)",
+        "nativeName": "中文（新加坡）",
+        "name": "Chinese (Singapore)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "yue-HK",
+        "englishName": "Cantonese (Hong Kong SAR China)",
+        "nativeName": "粵語 (中國香港特別行政區)",
+        "name": "Cantonese (Hong Kong SAR China)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ja-JP",
+        "englishName": "Japanese (Japan)",
+        "nativeName": "日本語 (日本)",
+        "name": "Japanese (Japan)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ko-KR",
+        "englishName": "Korean (South Korea)",
+        "nativeName": "한국어(대한민국)",
+        "name": "Korean (South Korea)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "th-TH",
+        "englishName": "Thai (Thailand)",
+        "nativeName": "ไทย (ไทย)",
+        "name": "Thai (Thailand)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "vi-VN",
+        "englishName": "Vietnamese (Vietnam)",
+        "nativeName": "Tiếng Việt (Việt Nam)",
+        "name": "Vietnamese (Vietnam)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "id-ID",
+        "englishName": "Indonesian (Indonesia)",
+        "nativeName": "Indonesia (Indonesia)",
+        "name": "Indonesian (Indonesia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ms-MY",
+        "englishName": "Malay (Malaysia)",
+        "nativeName": "Melayu (Malaysia)",
+        "name": "Malay (Malaysia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ms-BN",
+        "englishName": "Malay (Brunei)",
+        "nativeName": "Melayu (Brunei)",
+        "name": "Malay (Brunei)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "fil-PH",
+        "englishName": "Filipino (Philippines)",
+        "nativeName": "Filipino (Pilipinas)",
+        "name": "Filipino (Philippines)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "km-KH",
+        "englishName": "Khmer (Cambodia)",
+        "nativeName": "ខ្មែរ (កម្ពុជា)",
+        "name": "Khmer (Cambodia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "lo-LA",
+        "englishName": "Lao (Laos)",
+        "nativeName": "ລາວ (ລາວ)",
+        "name": "Lao (Laos)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "my-MM",
+        "englishName": "Burmese (Myanmar [Burma])",
+        "nativeName": "မြန်မာ (မြန်မာ)",
+        "name": "Burmese (Myanmar [Burma])",
+        "numberingSystem": "mymr",
+        "sampleNumber": "၁၂၃,၄၅၆.၇၈"
+      },
+      {
+        "tag": "mn-MN",
+        "englishName": "Mongolian (Mongolia)",
+        "nativeName": "монгол (Монгол)",
+        "name": "Mongolian (Mongolia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "bo-CN",
+        "englishName": "Tibetan (China)",
+        "nativeName": "བོད་སྐད་ (རྒྱ་ནག)",
+        "name": "Tibetan (China)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "dz-BT",
+        "englishName": "Dzongkha (Bhutan)",
+        "nativeName": "རྫོང་ཁ། (འབྲུག།)",
+        "name": "Dzongkha (Bhutan)",
+        "numberingSystem": "tibt",
+        "sampleNumber": "༡,༢༣,༤༥༦.༧༨"
+      },
+      {
+        "tag": "sw-KE",
+        "englishName": "Swahili (Kenya)",
+        "nativeName": "Kiswahili (Kenya)",
+        "name": "Swahili (Kenya)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "sw-TZ",
+        "englishName": "Swahili (Tanzania)",
+        "nativeName": "Kiswahili (Tanzania)",
+        "name": "Swahili (Tanzania)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "am-ET",
+        "englishName": "Amharic (Ethiopia)",
+        "nativeName": "አማርኛ (ኢትዮጵያ)",
+        "name": "Amharic (Ethiopia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ti-ET",
+        "englishName": "Tigrinya (Ethiopia)",
+        "nativeName": "ትግርኛ (ኢትዮጵያ)",
+        "name": "Tigrinya (Ethiopia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "om-ET",
+        "englishName": "Oromo (Ethiopia)",
+        "nativeName": "Oromoo (Itoophiyaa)",
+        "name": "Oromo (Ethiopia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "so-SO",
+        "englishName": "Somali (Somalia)",
+        "nativeName": "Soomaali (Soomaaliya)",
+        "name": "Somali (Somalia)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ha-NG",
+        "englishName": "Hausa (Nigeria)",
+        "nativeName": "Hausa (Nijeriya)",
+        "name": "Hausa (Nigeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "yo-NG",
+        "englishName": "Yoruba (Nigeria)",
+        "nativeName": "Èdè Yorùbá (Nàìjíríà)",
+        "name": "Yoruba (Nigeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ig-NG",
+        "englishName": "Igbo (Nigeria)",
+        "nativeName": "Igbo (Naịjịrịa)",
+        "name": "Igbo (Nigeria)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "zu-ZA",
+        "englishName": "Zulu (South Africa)",
+        "nativeName": "isiZulu (iNingizimu Afrika)",
+        "name": "Zulu (South Africa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "xh-ZA",
+        "englishName": "Xhosa (South Africa)",
+        "nativeName": "IsiXhosa (EMzantsi Afrika)",
+        "name": "Xhosa (South Africa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456.78"
+      },
+      {
+        "tag": "af-ZA",
+        "englishName": "Afrikaans (South Africa)",
+        "nativeName": "Afrikaans (Suid-Afrika)",
+        "name": "Afrikaans (South Africa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "rw-RW",
+        "englishName": "Kinyarwanda (Rwanda)",
+        "nativeName": "Ikinyarwanda (U Rwanda)",
+        "name": "Kinyarwanda (Rwanda)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ln-CD",
+        "englishName": "Lingala (Congo - Kinshasa)",
+        "nativeName": "lingála (Republíki ya Kongó Demokratíki)",
+        "name": "Lingala (Congo - Kinshasa)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "mg-MG",
+        "englishName": "Malagasy (Madagascar)",
+        "nativeName": "Malagasy (Madagasikara)",
+        "name": "Malagasy (Madagascar)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "cy-GB",
+        "englishName": "Welsh (United Kingdom)",
+        "nativeName": "Cymraeg (Y Deyrnas Unedig)",
+        "name": "Welsh (United Kingdom)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ga-IE",
+        "englishName": "Irish (Ireland)",
+        "nativeName": "Gaeilge (Éire)",
+        "name": "Irish (Ireland)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "gd-GB",
+        "englishName": "Scottish Gaelic (United Kingdom)",
+        "nativeName": "Gàidhlig (An Rìoghachd Aonaichte)",
+        "name": "Scottish Gaelic (United Kingdom)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "eu-ES",
+        "englishName": "Basque (Spain)",
+        "nativeName": "euskara (Espainia)",
+        "name": "Basque (Spain)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "ca-ES",
+        "englishName": "Catalan (Spain)",
+        "nativeName": "català (Espanya)",
+        "name": "Catalan (Spain)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "gl-ES",
+        "englishName": "Galician (Spain)",
+        "nativeName": "galego (España)",
+        "name": "Galician (Spain)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "mt-MT",
+        "englishName": "Maltese (Malta)",
+        "nativeName": "Malti (Malta)",
+        "name": "Maltese (Malta)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "lb-LU",
+        "englishName": "Luxembourgish (Luxembourg)",
+        "nativeName": "Lëtzebuergesch (Lëtzebuerg)",
+        "name": "Luxembourgish (Luxembourg)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123.456,78"
+      },
+      {
+        "tag": "se-NO",
+        "englishName": "Northern Sami (Norway)",
+        "nativeName": "davvisámegiella (Norga)",
+        "name": "Northern Sami (Norway)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "br-FR",
+        "englishName": "Breton (France)",
+        "nativeName": "brezhoneg (Frañs)",
+        "name": "Breton (France)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123 456,78"
+      },
+      {
+        "tag": "mi-NZ",
+        "englishName": "Māori (New Zealand)",
+        "nativeName": "Māori (Aotearoa)",
+        "name": "Māori (New Zealand)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "haw-US",
+        "englishName": "Hawaiian (United States)",
+        "nativeName": "ʻŌlelo Hawaiʻi (ʻAmelika Hui Pū ʻIa)",
+        "name": "Hawaiian (United States)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "to-TO",
+        "englishName": "Tongan (Tonga)",
+        "nativeName": "lea fakatonga (Tonga)",
+        "name": "Tongan (Tonga)",
+        "numberingSystem": "latn",
+        "sampleNumber": "123,456.78"
+      },
+      {
+        "tag": "ar-EG-u-nu-arab",
+        "englishName": "Arabic (Egypt)",
+        "nativeName": "العربية (مصر)",
+        "name": "Arabic (Egypt)",
+        "numberingSystem": "arab",
+        "sampleNumber": "١٢٣٬٤٥٦٫٧٨"
+      },
+      {
+        "tag": "hi-IN-u-nu-deva",
+        "englishName": "Hindi (India)",
+        "nativeName": "हिन्दी (भारत)",
+        "name": "Hindi (India)",
+        "numberingSystem": "deva",
+        "sampleNumber": "१,२३,४५६.७८"
+      },
+      {
+        "tag": "th-TH-u-nu-thai",
+        "englishName": "Thai (Thailand)",
+        "nativeName": "ไทย (ไทย)",
+        "name": "Thai (Thailand)",
+        "numberingSystem": "thai",
+        "sampleNumber": "๑๒๓,๔๕๖.๗๘"
+      },
+      {
+        "tag": "bn-BD-u-nu-beng",
+        "englishName": "Bangla (Bangladesh)",
+        "nativeName": "বাংলা (বাংলাদেশ)",
+        "name": "Bangla (Bangladesh)",
+        "numberingSystem": "beng",
+        "sampleNumber": "১,২৩,৪৫৬.৭৮"
+      },
+      {
+        "tag": "fa-IR-u-nu-arabext",
+        "englishName": "Persian (Iran)",
+        "nativeName": "فارسی (ایران)",
+        "name": "Persian (Iran)",
+        "numberingSystem": "arabext",
+        "sampleNumber": "۱۲۳٬۴۵۶٫۷۸"
+      }
+    ]
+  },
+  "now": {
+    "date": "2026-12-12",
+    "time": "10:48:38",
+    "offset": "+01:00",
+    "offsetSeconds": 3600,
+    "tz": "Europe/Paris",
+    "locale": "fr-FR",
+    "instant": "2026-12-12T09:48:38.101Z",
+    "formatted": "12 déc. 2026"
+  },
+  "timezones": {
+    "locale": "en",
+    "instant": "2026-12-12T09:48:00.000Z",
+    "next_offset": null,
+    "regions": [
+      {
+        "region": "Other",
+        "zones": [
+          {
+            "tz": "UTC",
+            "name": "GMT+00:00",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          }
+        ]
+      },
+      {
+        "region": "Africa",
+        "zones": [
+          {
+            "tz": "Africa/Abidjan",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Accra",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Addis_Ababa",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Algiers",
+            "name": "Central European Standard Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Asmera",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Bamako",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Bangui",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Banjul",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Bissau",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Blantyre",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Brazzaville",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Bujumbura",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Cairo",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Casablanca",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Ceuta",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Conakry",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Dakar",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Dar_es_Salaam",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Djibouti",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Douala",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/El_Aaiun",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Freetown",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Gaborone",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Harare",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Johannesburg",
+            "name": "South Africa Standard Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Juba",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Kampala",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Khartoum",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Kigali",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Kinshasa",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Lagos",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Libreville",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Lome",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Luanda",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Lubumbashi",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Lusaka",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Malabo",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Maputo",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Maseru",
+            "name": "South Africa Standard Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Mbabane",
+            "name": "South Africa Standard Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Mogadishu",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Monrovia",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Nairobi",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Africa/Ndjamena",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Niamey",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Nouakchott",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Ouagadougou",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Porto-Novo",
+            "name": "West Africa Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Sao_Tome",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Africa/Tripoli",
+            "name": "Eastern European Standard Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Africa/Tunis",
+            "name": "Central European Standard Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Africa/Windhoek",
+            "name": "Central Africa Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          }
+        ]
+      },
+      {
+        "region": "America",
+        "zones": [
+          {
+            "tz": "America/Adak",
+            "name": "Hawaii-Aleutian Time",
+            "offset": "-10:00",
+            "offsetSeconds": -36000
+          },
+          {
+            "tz": "America/Anchorage",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "America/Anguilla",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Antigua",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Araguaina",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/La_Rioja",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/Rio_Gallegos",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/Salta",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/San_Juan",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/San_Luis",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/Tucuman",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Argentina/Ushuaia",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Aruba",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Asuncion",
+            "name": "Paraguay Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Bahia",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Bahia_Banderas",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Barbados",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Belem",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Belize",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Blanc-Sablon",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Boa_Vista",
+            "name": "Amazon Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Bogota",
+            "name": "Colombia Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Boise",
+            "name": "Mountain Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Buenos_Aires",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Cambridge_Bay",
+            "name": "Mountain Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Campo_Grande",
+            "name": "Amazon Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Cancun",
+            "name": "Eastern Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Caracas",
+            "name": "Venezuela Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Catamarca",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Cayenne",
+            "name": "French Guiana Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Cayman",
+            "name": "Eastern Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Chicago",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Chihuahua",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Ciudad_Juarez",
+            "name": "Mountain Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Coral_Harbour",
+            "name": "Eastern Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Cordoba",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Costa_Rica",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Coyhaique",
+            "name": "Coyhaique Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Creston",
+            "name": "Mountain Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Cuiaba",
+            "name": "Amazon Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Curacao",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Danmarkshavn",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "America/Dawson",
+            "name": "Yukon Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Dawson_Creek",
+            "name": "Mountain Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Denver",
+            "name": "Mountain Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Detroit",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Dominica",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Edmonton",
+            "name": "Mountain Time (Canada)",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Eirunepe",
+            "name": "Acre Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/El_Salvador",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Fort_Nelson",
+            "name": "Mountain Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Fortaleza",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Glace_Bay",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Godthab",
+            "name": "Greenland Time",
+            "offset": "-02:00",
+            "offsetSeconds": -7200
+          },
+          {
+            "tz": "America/Goose_Bay",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Grand_Turk",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Grenada",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Guadeloupe",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Guatemala",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Guayaquil",
+            "name": "Ecuador Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Guyana",
+            "name": "Guyana Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Halifax",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Havana",
+            "name": "Cuba Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Hermosillo",
+            "name": "Mexican Pacific Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Indiana/Knox",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Indiana/Marengo",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Indiana/Petersburg",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Indiana/Tell_City",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Indiana/Vevay",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Indiana/Vincennes",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Indiana/Winamac",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Indianapolis",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Inuvik",
+            "name": "Mountain Time (Inuvik)",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Iqaluit",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Jamaica",
+            "name": "Eastern Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Jujuy",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Juneau",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "America/Kentucky/Monticello",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Kralendijk",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/La_Paz",
+            "name": "Bolivia Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Lima",
+            "name": "Peru Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Los_Angeles",
+            "name": "Pacific Time",
+            "offset": "-08:00",
+            "offsetSeconds": -28800
+          },
+          {
+            "tz": "America/Louisville",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Lower_Princes",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Maceio",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Managua",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Manaus",
+            "name": "Amazon Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Marigot",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Martinique",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Matamoros",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Mazatlan",
+            "name": "Mexican Pacific Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Mendoza",
+            "name": "Argentina Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Menominee",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Merida",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Metlakatla",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "America/Mexico_City",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Miquelon",
+            "name": "St. Pierre & Miquelon Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Moncton",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Monterrey",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Montevideo",
+            "name": "Uruguay Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Montserrat",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Nassau",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/New_York",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Nome",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "America/Noronha",
+            "name": "Fernando de Noronha Standard Time",
+            "offset": "-02:00",
+            "offsetSeconds": -7200
+          },
+          {
+            "tz": "America/North_Dakota/Beulah",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/North_Dakota/Center",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/North_Dakota/New_Salem",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Ojinaga",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Panama",
+            "name": "Eastern Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Paramaribo",
+            "name": "Suriname Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Phoenix",
+            "name": "Mountain Standard Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Port-au-Prince",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Port_of_Spain",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Porto_Velho",
+            "name": "Amazon Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Puerto_Rico",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Punta_Arenas",
+            "name": "Punta Arenas Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Rankin_Inlet",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Recife",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Regina",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Resolute",
+            "name": "Central Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Rio_Branco",
+            "name": "Acre Standard Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Santarem",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Santiago",
+            "name": "Chile Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Santo_Domingo",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Sao_Paulo",
+            "name": "Brasilia Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "America/Scoresbysund",
+            "name": "Greenland Time",
+            "offset": "-02:00",
+            "offsetSeconds": -7200
+          },
+          {
+            "tz": "America/Sitka",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "America/St_Barthelemy",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/St_Johns",
+            "name": "Newfoundland Time",
+            "offset": "-03:30",
+            "offsetSeconds": -12600
+          },
+          {
+            "tz": "America/St_Kitts",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/St_Lucia",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/St_Thomas",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/St_Vincent",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Swift_Current",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Tegucigalpa",
+            "name": "Central Standard Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "America/Thule",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Tijuana",
+            "name": "Pacific Time",
+            "offset": "-08:00",
+            "offsetSeconds": -28800
+          },
+          {
+            "tz": "America/Toronto",
+            "name": "Eastern Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Tortola",
+            "name": "Atlantic Standard Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "America/Vancouver",
+            "name": "Pacific Time (Canada)",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Whitehorse",
+            "name": "Yukon Time",
+            "offset": "-07:00",
+            "offsetSeconds": -25200
+          },
+          {
+            "tz": "America/Winnipeg",
+            "name": "Central Time (Canada)",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "America/Yakutat",
+            "name": "Alaska Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          }
+        ]
+      },
+      {
+        "region": "Antarctica",
+        "zones": [
+          {
+            "tz": "Antarctica/Casey",
+            "name": "Australian Western Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Antarctica/Davis",
+            "name": "Davis Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Antarctica/DumontDUrville",
+            "name": "Dumont d’Urville Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Antarctica/Macquarie",
+            "name": "Australian Eastern Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Antarctica/Mawson",
+            "name": "Mawson Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Antarctica/McMurdo",
+            "name": "New Zealand Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Antarctica/Palmer",
+            "name": "Palmer Land Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "Antarctica/Rothera",
+            "name": "Rothera Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          },
+          {
+            "tz": "Antarctica/Syowa",
+            "name": "Syowa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Antarctica/Troll",
+            "name": "Troll Station Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Antarctica/Vostok",
+            "name": "Vostok Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          }
+        ]
+      },
+      {
+        "region": "Arctic",
+        "zones": [
+          {
+            "tz": "Arctic/Longyearbyen",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          }
+        ]
+      },
+      {
+        "region": "Asia",
+        "zones": [
+          {
+            "tz": "Asia/Aden",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Almaty",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Amman",
+            "name": "Jordan Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Anadyr",
+            "name": "Kamchatka Standard Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Asia/Aqtau",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Aqtobe",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Ashgabat",
+            "name": "Turkmenistan Standard Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Atyrau",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Baghdad",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Bahrain",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Baku",
+            "name": "Azerbaijan Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Asia/Bangkok",
+            "name": "Indochina Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Barnaul",
+            "name": "Krasnoyarsk Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Beirut",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Bishkek",
+            "name": "Kyrgyzstan Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Asia/Brunei",
+            "name": "Brunei Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Calcutta",
+            "name": "India Standard Time",
+            "offset": "+05:30",
+            "offsetSeconds": 19800
+          },
+          {
+            "tz": "Asia/Chita",
+            "name": "Yakutsk Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Colombo",
+            "name": "India Standard Time",
+            "offset": "+05:30",
+            "offsetSeconds": 19800
+          },
+          {
+            "tz": "Asia/Damascus",
+            "name": "Syria Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Dhaka",
+            "name": "Bangladesh Standard Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Asia/Dili",
+            "name": "Timor-Leste Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Dubai",
+            "name": "Gulf Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Asia/Dushanbe",
+            "name": "Tajikistan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Famagusta",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Gaza",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Hebron",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Hong_Kong",
+            "name": "Hong Kong Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Hovd",
+            "name": "Khovd Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Irkutsk",
+            "name": "Irkutsk Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Jakarta",
+            "name": "Western Indonesia Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Jayapura",
+            "name": "Eastern Indonesia Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Jerusalem",
+            "name": "Israel Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Kabul",
+            "name": "Afghanistan Time",
+            "offset": "+04:30",
+            "offsetSeconds": 16200
+          },
+          {
+            "tz": "Asia/Kamchatka",
+            "name": "Kamchatka Standard Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Asia/Karachi",
+            "name": "Pakistan Standard Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Katmandu",
+            "name": "Nepal Time",
+            "offset": "+05:45",
+            "offsetSeconds": 20700
+          },
+          {
+            "tz": "Asia/Khandyga",
+            "name": "Yakutsk Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Krasnoyarsk",
+            "name": "Krasnoyarsk Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Kuala_Lumpur",
+            "name": "Malaysia Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Kuching",
+            "name": "Malaysia Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Kuwait",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Macau",
+            "name": "China Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Magadan",
+            "name": "Magadan Standard Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Asia/Makassar",
+            "name": "Central Indonesia Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Manila",
+            "name": "Philippine Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Muscat",
+            "name": "Gulf Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Asia/Nicosia",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Asia/Novokuznetsk",
+            "name": "Krasnoyarsk Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Novosibirsk",
+            "name": "Krasnoyarsk Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Omsk",
+            "name": "Omsk Standard Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Asia/Oral",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Phnom_Penh",
+            "name": "Indochina Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Pontianak",
+            "name": "Western Indonesia Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Pyongyang",
+            "name": "Korean Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Qatar",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Qostanay",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Qyzylorda",
+            "name": "Kazakhstan Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Rangoon",
+            "name": "Myanmar Time",
+            "offset": "+06:30",
+            "offsetSeconds": 23400
+          },
+          {
+            "tz": "Asia/Riyadh",
+            "name": "Arabian Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Asia/Saigon",
+            "name": "Indochina Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Sakhalin",
+            "name": "Magadan Standard Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Asia/Samarkand",
+            "name": "Uzbekistan Standard Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Seoul",
+            "name": "Korean Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Shanghai",
+            "name": "China Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Singapore",
+            "name": "Singapore Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Srednekolymsk",
+            "name": "Magadan Standard Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Asia/Taipei",
+            "name": "Taiwan Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Tashkent",
+            "name": "Uzbekistan Standard Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Tbilisi",
+            "name": "Georgia Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Asia/Tehran",
+            "name": "Iran Standard Time",
+            "offset": "+03:30",
+            "offsetSeconds": 12600
+          },
+          {
+            "tz": "Asia/Thimphu",
+            "name": "Bhutan Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Asia/Tokyo",
+            "name": "Japan Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Tomsk",
+            "name": "Krasnoyarsk Standard Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Ulaanbaatar",
+            "name": "Ulaanbaatar Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Asia/Urumqi",
+            "name": "Ürümqi Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Asia/Ust-Nera",
+            "name": "Vladivostok Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Asia/Vientiane",
+            "name": "Indochina Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Asia/Vladivostok",
+            "name": "Vladivostok Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Asia/Yakutsk",
+            "name": "Yakutsk Standard Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Asia/Yekaterinburg",
+            "name": "Yekaterinburg Standard Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Asia/Yerevan",
+            "name": "Armenia Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          }
+        ]
+      },
+      {
+        "region": "Atlantic",
+        "zones": [
+          {
+            "tz": "Atlantic/Azores",
+            "name": "Azores Time",
+            "offset": "-01:00",
+            "offsetSeconds": -3600
+          },
+          {
+            "tz": "Atlantic/Bermuda",
+            "name": "Atlantic Time",
+            "offset": "-04:00",
+            "offsetSeconds": -14400
+          },
+          {
+            "tz": "Atlantic/Canary",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Atlantic/Cape_Verde",
+            "name": "Cape Verde Standard Time",
+            "offset": "-01:00",
+            "offsetSeconds": -3600
+          },
+          {
+            "tz": "Atlantic/Faeroe",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Atlantic/Madeira",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Atlantic/Reykjavik",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Atlantic/South_Georgia",
+            "name": "South Georgia Time",
+            "offset": "-02:00",
+            "offsetSeconds": -7200
+          },
+          {
+            "tz": "Atlantic/St_Helena",
+            "name": "Greenwich Mean Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Atlantic/Stanley",
+            "name": "Falkland Islands Standard Time",
+            "offset": "-03:00",
+            "offsetSeconds": -10800
+          }
+        ]
+      },
+      {
+        "region": "Australia",
+        "zones": [
+          {
+            "tz": "Australia/Adelaide",
+            "name": "Australian Central Time",
+            "offset": "+10:30",
+            "offsetSeconds": 37800
+          },
+          {
+            "tz": "Australia/Brisbane",
+            "name": "Australian Eastern Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Australia/Broken_Hill",
+            "name": "Australian Central Time",
+            "offset": "+10:30",
+            "offsetSeconds": 37800
+          },
+          {
+            "tz": "Australia/Darwin",
+            "name": "Australian Central Standard Time",
+            "offset": "+09:30",
+            "offsetSeconds": 34200
+          },
+          {
+            "tz": "Australia/Eucla",
+            "name": "Australian Central Western Standard Time",
+            "offset": "+08:45",
+            "offsetSeconds": 31500
+          },
+          {
+            "tz": "Australia/Hobart",
+            "name": "Australian Eastern Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Australia/Lindeman",
+            "name": "Australian Eastern Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Australia/Lord_Howe",
+            "name": "Lord Howe Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Australia/Melbourne",
+            "name": "Australian Eastern Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Australia/Perth",
+            "name": "Australian Western Standard Time",
+            "offset": "+08:00",
+            "offsetSeconds": 28800
+          },
+          {
+            "tz": "Australia/Sydney",
+            "name": "Australian Eastern Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          }
+        ]
+      },
+      {
+        "region": "Europe",
+        "zones": [
+          {
+            "tz": "Europe/Amsterdam",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Andorra",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Astrakhan",
+            "name": "Samara Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Europe/Athens",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Belgrade",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Berlin",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Bratislava",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Brussels",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Bucharest",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Budapest",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Busingen",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Chisinau",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Copenhagen",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Dublin",
+            "name": "Ireland Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Gibraltar",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Guernsey",
+            "name": "Guernsey Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Helsinki",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Isle_of_Man",
+            "name": "Isle of Man Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Istanbul",
+            "name": "Türkiye Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Jersey",
+            "name": "Jersey Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Kaliningrad",
+            "name": "Eastern European Standard Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Kiev",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Kirov",
+            "name": "Moscow Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Lisbon",
+            "name": "Western European Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Ljubljana",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/London",
+            "name": "United Kingdom Time",
+            "offset": "+00:00",
+            "offsetSeconds": 0
+          },
+          {
+            "tz": "Europe/Luxembourg",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Madrid",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Malta",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Mariehamn",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Minsk",
+            "name": "Moscow Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Monaco",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Moscow",
+            "name": "Moscow Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Oslo",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Paris",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Podgorica",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Prague",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Riga",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Rome",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Samara",
+            "name": "Samara Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Europe/San_Marino",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Sarajevo",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Saratov",
+            "name": "Samara Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Europe/Simferopol",
+            "name": "Moscow Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Skopje",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Sofia",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Stockholm",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Tallinn",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Tirane",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Ulyanovsk",
+            "name": "Samara Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Europe/Vaduz",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Vatican",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Vienna",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Vilnius",
+            "name": "Eastern European Time",
+            "offset": "+02:00",
+            "offsetSeconds": 7200
+          },
+          {
+            "tz": "Europe/Volgograd",
+            "name": "Moscow Standard Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Europe/Warsaw",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Zagreb",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          },
+          {
+            "tz": "Europe/Zurich",
+            "name": "Central European Time",
+            "offset": "+01:00",
+            "offsetSeconds": 3600
+          }
+        ]
+      },
+      {
+        "region": "Indian",
+        "zones": [
+          {
+            "tz": "Indian/Antananarivo",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Indian/Chagos",
+            "name": "Indian Ocean Time",
+            "offset": "+06:00",
+            "offsetSeconds": 21600
+          },
+          {
+            "tz": "Indian/Christmas",
+            "name": "Christmas Island Time",
+            "offset": "+07:00",
+            "offsetSeconds": 25200
+          },
+          {
+            "tz": "Indian/Cocos",
+            "name": "Cocos Islands Time",
+            "offset": "+06:30",
+            "offsetSeconds": 23400
+          },
+          {
+            "tz": "Indian/Comoro",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Indian/Kerguelen",
+            "name": "French Southern & Antarctic Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Indian/Mahe",
+            "name": "Seychelles Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Indian/Maldives",
+            "name": "Maldives Time",
+            "offset": "+05:00",
+            "offsetSeconds": 18000
+          },
+          {
+            "tz": "Indian/Mauritius",
+            "name": "Mauritius Standard Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          },
+          {
+            "tz": "Indian/Mayotte",
+            "name": "East Africa Time",
+            "offset": "+03:00",
+            "offsetSeconds": 10800
+          },
+          {
+            "tz": "Indian/Reunion",
+            "name": "Réunion Time",
+            "offset": "+04:00",
+            "offsetSeconds": 14400
+          }
+        ]
+      },
+      {
+        "region": "Pacific",
+        "zones": [
+          {
+            "tz": "Pacific/Apia",
+            "name": "Samoa Standard Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Pacific/Auckland",
+            "name": "New Zealand Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Pacific/Bougainville",
+            "name": "Bougainville Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Chatham",
+            "name": "Chatham Time",
+            "offset": "+13:45",
+            "offsetSeconds": 49500
+          },
+          {
+            "tz": "Pacific/Easter",
+            "name": "Easter Island Time",
+            "offset": "-05:00",
+            "offsetSeconds": -18000
+          },
+          {
+            "tz": "Pacific/Efate",
+            "name": "Vanuatu Standard Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Enderbury",
+            "name": "Phoenix Islands Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Pacific/Fakaofo",
+            "name": "Tokelau Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Pacific/Fiji",
+            "name": "Fiji Standard Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Funafuti",
+            "name": "Tuvalu Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Galapagos",
+            "name": "Galapagos Time",
+            "offset": "-06:00",
+            "offsetSeconds": -21600
+          },
+          {
+            "tz": "Pacific/Gambier",
+            "name": "Gambier Time",
+            "offset": "-09:00",
+            "offsetSeconds": -32400
+          },
+          {
+            "tz": "Pacific/Guadalcanal",
+            "name": "Solomon Islands Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Guam",
+            "name": "Chamorro Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Pacific/Honolulu",
+            "name": "Hawaii-Aleutian Standard Time",
+            "offset": "-10:00",
+            "offsetSeconds": -36000
+          },
+          {
+            "tz": "Pacific/Kiritimati",
+            "name": "Line Islands Time",
+            "offset": "+14:00",
+            "offsetSeconds": 50400
+          },
+          {
+            "tz": "Pacific/Kosrae",
+            "name": "Kosrae Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Kwajalein",
+            "name": "Marshall Islands Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Majuro",
+            "name": "Marshall Islands Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Marquesas",
+            "name": "Marquesas Time",
+            "offset": "-09:30",
+            "offsetSeconds": -34200
+          },
+          {
+            "tz": "Pacific/Midway",
+            "name": "American Samoa Standard Time",
+            "offset": "-11:00",
+            "offsetSeconds": -39600
+          },
+          {
+            "tz": "Pacific/Nauru",
+            "name": "Nauru Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Niue",
+            "name": "Niue Time",
+            "offset": "-11:00",
+            "offsetSeconds": -39600
+          },
+          {
+            "tz": "Pacific/Norfolk",
+            "name": "Norfolk Island Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Noumea",
+            "name": "New Caledonia Standard Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Pago_Pago",
+            "name": "American Samoa Standard Time",
+            "offset": "-11:00",
+            "offsetSeconds": -39600
+          },
+          {
+            "tz": "Pacific/Palau",
+            "name": "Palau Time",
+            "offset": "+09:00",
+            "offsetSeconds": 32400
+          },
+          {
+            "tz": "Pacific/Pitcairn",
+            "name": "Pitcairn Time",
+            "offset": "-08:00",
+            "offsetSeconds": -28800
+          },
+          {
+            "tz": "Pacific/Ponape",
+            "name": "Pohnpei Time",
+            "offset": "+11:00",
+            "offsetSeconds": 39600
+          },
+          {
+            "tz": "Pacific/Port_Moresby",
+            "name": "Papua New Guinea Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Pacific/Rarotonga",
+            "name": "Cook Islands Standard Time",
+            "offset": "-10:00",
+            "offsetSeconds": -36000
+          },
+          {
+            "tz": "Pacific/Saipan",
+            "name": "Chamorro Standard Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Pacific/Tahiti",
+            "name": "Tahiti Time",
+            "offset": "-10:00",
+            "offsetSeconds": -36000
+          },
+          {
+            "tz": "Pacific/Tarawa",
+            "name": "Gilbert Islands Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Tongatapu",
+            "name": "Tonga Standard Time",
+            "offset": "+13:00",
+            "offsetSeconds": 46800
+          },
+          {
+            "tz": "Pacific/Truk",
+            "name": "Chuuk Time",
+            "offset": "+10:00",
+            "offsetSeconds": 36000
+          },
+          {
+            "tz": "Pacific/Wake",
+            "name": "Wake Island Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          },
+          {
+            "tz": "Pacific/Wallis",
+            "name": "Wallis & Futuna Time",
+            "offset": "+12:00",
+            "offsetSeconds": 43200
+          }
+        ]
+      }
+    ]
+  },
+  "add": {
+    "from": "2027-01-31",
+    "date": "2027-03-02",
+    "months": 1,
+    "days": 0,
+    "businessDays": 1,
+    "locale": "en",
+    "weekend": [
+      5,
+      6
+    ],
+    "holidays_applied": 1,
+    "formatted": "Mar 2, 2027",
+    "rule": "Add months with month-end clamping, then calendar days, then business days. Skip the starting day, weekends and supplied holidays."
+  },
+  "convert": {
+    "text": "03/04/2027",
+    "locale": "en-GB",
+    "rule": "NUMERIC_DATE",
+    "from": "en-US",
+    "to": "en-GB",
+    "order": "MDY",
+    "date": "2027-03-04",
+    "numeric": "04/03/2027",
+    "unambiguous": "4 Mar 2027",
+    "centuryInferred": false,
+    "era": "CE",
+    "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
+  },
+  "locale": {
+    "locale": "ja-JP",
+    "calendar": "gregory",
+    "order": "YMD",
+    "separator": "/",
+    "separators": [
+      "/",
+      "/"
+    ],
+    "example": "2027/04/03",
+    "exampleDate": "2027-04-03",
+    "firstDayOfWeek": 7,
+    "weekInfoSource": "Intl.Locale",
+    "usesTwoDigitYear": false
+  },
+  "info": {
+    "date": "2027-04-03",
+    "locale": "es-MX",
+    "weekday": "sábado",
+    "isoWeekday": 6,
+    "isoWeek": 13,
+    "isoWeekYear": 2027,
+    "dayOfYear": 93,
+    "quarter": 2,
+    "leapYear": false,
+    "daysInMonth": 30,
+    "unixTimestamp": 1806710400
+  },
+  "diff": {
+    "locale": "en",
+    "from": "2026-12-11",
+    "to": "2027-04-03",
+    "days": 113,
+    "direction": 1,
+    "calendar": {
+      "years": 0,
+      "months": 3,
+      "days": 23
+    },
+    "weekend": [
+      6,
+      7
+    ],
+    "holidays_applied": 0,
+    "businessDays": 81,
+    "rule": "Calendar components run from the earlier date to the later date. Add years and months together, clamp to the last day of that month, then add days. Business days exclude weekends and supplied holidays in [earlier, later) and follow the direction of the difference."
+  },
+  "validate": {
+    "valid": false,
+    "date": "2027-02-29",
+    "reason": "29 February does not exist in 2027."
+  },
+  "compactBatch": {
+    "summary": {
+      "total": 2,
+      "valid": 2,
+      "invalid": 0,
+      "ambiguous": 1,
+      "consistentOrders": [
+        "DMY"
+      ],
+      "singleOrder": "DMY",
+      "explanation": "A shared order must fit every numeric and named-month row. Invalid rows prevent a shared order. Explicit formats resolve independently."
+    },
+    "results": [
+      {
+        "text": "03/04/2027",
+        "normalized_iso": "2027-04-03",
+        "resolution": "column_order",
+        "requires_confirmation": false,
+        "rule": "NUMERIC_DATE",
+        "readings": [
+          {
+            "order": "DMY",
+            "date": "2027-04-03"
+          },
+          {
+            "order": "MDY",
+            "date": "2027-03-04"
+          }
+        ]
+      },
+      {
+        "text": "25/03/2027",
+        "normalized_iso": "2027-03-25",
+        "resolution": "unambiguous",
+        "requires_confirmation": false,
+        "rule": "NUMERIC_DATE",
+        "readings": [
+          {
+            "order": "DMY",
+            "date": "2027-03-25"
+          }
+        ]
+      }
+    ],
+    "locale": "en"
+  },
+  "errors": {
+    "400": {
+      "error": {
+        "code": "INVALID_STYLE",
+        "message": "style must be one of: long, medium, short, full, unambiguous, iso, rfc2822, excel, unix, all.",
+        "field": "style",
+        "pointer": "style",
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "404": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Route not found.",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "405": {
+      "error": {
+        "code": "METHOD_NOT_ALLOWED",
+        "message": "This method is not supported for this route.",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "413": {
+      "error": {
+        "code": "BODY_TOO_LARGE",
+        "message": "Request bodies must not exceed 100 KB (102400 bytes).",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "415": {
+      "error": {
+        "code": "INVALID_CONTENT_TYPE",
+        "message": "Use Content-Type: application/json.",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "422": {
+      "error": {
+        "code": "INVALID_DATE",
+        "message": "29 February does not exist in 2027.",
+        "field": "date",
+        "pointer": "date",
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "429": {
+      "error": {
+        "code": "RATE_LIMITED",
+        "message": "Too many requests. Try again in a minute.",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    },
+    "500": {
+      "error": {
+        "code": "INTERNAL_ERROR",
+        "message": "The request could not be completed.",
+        "field": null,
+        "pointer": null,
+        "docs": "https://dateclear.nuttakul-sv.workers.dev/#errors"
+      }
+    }
+  }
+}

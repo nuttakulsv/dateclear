@@ -128,7 +128,7 @@ describe('Intl calendar output', () => {
     const response = await app.request('/v1/format?' + new URLSearchParams({ date: '2027-04-03', locale: 'en', calendar, style: 'all' }));
     expect(response.status).toBe(200);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
     expect(await response.json()).toMatchObject({ date: '2027-04-03', calendar, formats: formatDate(date, 'en', 'all', calendar).formats });
   });
   it('lists exactly the runtime calendars with locale labels', async () => {

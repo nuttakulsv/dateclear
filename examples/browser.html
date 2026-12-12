@@ -5,21 +5,23 @@
 <title>DateClear browser example</title>
 <style>body{font:18px/1.6 system-ui;max-width:700px;margin:30px auto;padding:20px}input,button{font:inherit;padding:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <h1>What does this date mean?</h1>
-<form id="form"><label for="date">Date text</label> <input id="date" value="03/04/2027" maxlength="200" required> <button>Read date</button></form>
+<form id="form"><label for="date">Date text</label> <input id="date" value="03/04/2027" maxlength="96" required> <button>Read date</button></form>
 <p id="answer" role="status"></p><pre id="output"></pre>
 <script>
-const base = 'https://dateclear.nuttakulsv.workers.dev';
+const base = 'https://dateclear.nuttakul-sv.workers.dev';
 document.getElementById('form').addEventListener('submit', async event => {
   event.preventDefault();
   const answer = document.getElementById('answer');
   answer.textContent = 'Reading…';
+  document.getElementById('output').textContent = '';
   try {
     const params = new URLSearchParams({ text: document.getElementById('date').value, today: '2026-12-11' });
     const response = await fetch(base + '/v1/interpret?' + params);
+    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error();
     const result = await response.json();
     document.getElementById('output').textContent = JSON.stringify(result, null, 2);
     answer.textContent = response.ok
-      ? (result.ambiguous ? 'Possible dates: ' : 'Date: ') + [...new Set(result.readings.map(r => r.label))].join(' or ') + ' ' + result.confidence
+      ? !result.valid ? result.confidence : (result.ambiguous ? 'Possible dates: ' : 'Date: ') + [...new Set(result.readings.map(r => r.label))].join(' or ') + ' ' + result.confidence
       : result.error.message;
   } catch {
     answer.textContent = 'The request could not be completed.';

@@ -78,7 +78,7 @@ describe('locale formatting and metadata', () => {
     expect(formatDate(date, 'en', 'unambiguous').formatted).toBe('Apr 3, 0001');
     expect(formatDate(parseISO('2027-04-03'), 'th-TH', 'long').formatted).toContain('2027');
     expect(formatDate(parseISO('2027-04-03'), 'en-u-ca-hebrew', 'iso').formatted).toBe('2027-04-03');
-    expect(Object.keys(formatDate(date, 'fr', 'all').formats)).toHaveLength(6);
+    expect(Object.keys(formatDate(date, 'fr', 'all').formats)).toHaveLength(9);
   });
   it('returns week metadata or an explicit fallback', () => {
     const info = localeInfo('ja-JP');
@@ -108,7 +108,7 @@ describe('locale formatting and metadata', () => {
   it('handles uppercase Turkish month names', () => {
     expect(interpret('3 MAYIS 2027', options).readings[0].date).toBe('2027-05-03');
   });
-  it.each(['en_US', 'xx-ZZ', '', 'en-123456789'])('rejects invalid or unsupported locale %s', locale => {
+  it.each(['en_US', '', 'en-123456789'])('rejects malformed locale %s', locale => {
     expect(() => resolveLocale(locale)).toThrow();
   });
   it('canonicalizes BCP 47 locales', () => expect(resolveLocale('FR-fr')).toBe('fr-FR'));

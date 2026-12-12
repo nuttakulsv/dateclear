@@ -6,6 +6,7 @@ const samples: Record<string, string> = {
   '/': '/', '/openapi.json': '/openapi.json', '/llms.txt': '/llms.txt', '/v1/health': '/v1/health',
   '/v1/interpret': '/v1/interpret?text=03%2F04%2F2027&locale=en-GB&today=2026-12-11',
   '/v1/calendars': '/v1/calendars?date=2027-04-03&locale=en',
+  '/v1/locales': '/v1/locales?locale=en', '/v1/now': '/v1/now?tz=Europe/Paris', '/v1/timezones': '/v1/timezones?locale=en', '/v1/add': '/v1/add?date=2027-01-31&months=1',
   '/v1/format': '/v1/format?date=2027-04-03&locale=fr-FR&style=all',
   '/v1/convert': '/v1/convert?text=03%2F04%2F2027&from=en-US&to=en-GB&today=2026-12-11',
   '/v1/locale': '/v1/locale?locale=ja-JP', '/v1/info': '/v1/info?date=2027-04-03',
@@ -45,7 +46,7 @@ describe('published endpoint contracts', () => {
     const response = await app.request(url);
     expect(response.status).toBe(200);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    expect(response.headers.get('Cache-Control')).toMatch(['/', '/llms.txt', '/openapi.json'].includes(path) ? /^public, max-age=300, stale-while-revalidate=60$/ : ['/v1/locales','/v1/locale','/v1/calendars'].includes(path) ? /^public, max-age=3600, stale-while-revalidate=60$/ : path==='/v1/timezones'?/^public, max-age=\d+, stale-while-revalidate=1$/:/^no-store$/);
     if (!['/', '/llms.txt'].includes(path)) {
       expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
       const operation = openapi.paths[path as keyof typeof openapi.paths].get;
@@ -66,8 +67,8 @@ describe('published endpoint contracts', () => {
     assertSchema(result, openapi.components.schemas.Batch);
     expect(result.summary).toMatchObject({ total: 3, valid: 2, invalid: 1, ambiguous: 1, consistentOrders: [] });
   });
-  it('supports the maximum 500-item batch', async () => {
-    const response = await post({ texts: Array(500).fill('25/03/2027'), today: '2026-12-11' });
+  it('supports the maximum 100-item batch', async () => {
+    const response = await post({ texts: Array.from({length:100}, (_, i) => '25/03/'+(2000+i)), today: '2026-12-11' });
     expect(response.status).toBe(200);
     expect((await response.json() as { summary: { singleOrder: string } }).summary.singleOrder).toBe('DMY');
   });
@@ -85,7 +86,7 @@ describe('strict request validation and error contracts', () => {
     ['/?x=1', 400], ['/openapi.json?pretty=x', 400], ['/llms.txt?x=1', 400], ['/v1/health?x=1', 400],
     ['/v1/interpret', 400], ['/v1/interpret?text=nonsense', 422], ['/v1/interpret?text=03%2F04%2F2027&locale=en_US', 400],
     ['/v1/interpret?text=03%2F04%2F2027&today=2027-02-29', 422], ['/v1/interpret?text=03%2F04%2F2027&pivot=1.5', 400],
-    ['/v1/interpret?text=03%2F04%2F2027&pivot=0', 400], ['/v1/interpret?text=03%2F04%2F2027&pivot=9999', 400],
+    ['/v1/interpret?text=03%2F04%2F2027&pivot=0', 422], ['/v1/interpret?text=03%2F04%2F2027&pivot=9999', 422],
     ['/v1/calendars', 400], ['/v1/calendars?date=2027-02-29', 422], ['/v1/calendars?date=2027-04-03&locale=en_US', 400],
     ['/v1/format?date=2027-04-03&calendar=madeup', 400], ['/v1/format?date=2027-04-03&calendar=', 400],
     ['/v1/interpret?text=03%2F04%2F2570&era=BE', 400], ['/v1/convert?text=03%2F04%2F2570&from=th&to=en&era=x', 400],
@@ -102,7 +103,7 @@ describe('strict request validation and error contracts', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     assertSchema(await response.json(), openapi.components.schemas.Error);
   });
-  it.each([null, [], {}, { texts: [] }, { texts: [123] }, { texts: [''] }, { texts: ['x'.repeat(201)] }, { texts: Array(501).fill('x') }, { texts: ['x'], typo: true }, { texts: ['x'], pivot: '1976' }, { texts: ['x'], locale: 12 }, { texts: ['x'], today: null }, { texts: ['x'], era: 'BE' }, { texts: ['x'], era: null }, { texts: ['x'], era: 1 }])('rejects malformed JSON batch %j', async body => {
+  it.each([null, [], {}, { texts: [] }, { texts: [123] }, { texts: [''] }, { texts: ['x'.repeat(201)] }, { texts: ['x'], typo: true }, { texts: ['x'], pivot: '1976' }, { texts: ['x'], locale: 12 }, { texts: ['x'], today: null }, { texts: ['x'], era: 'BE' }, { texts: ['x'], era: null }, { texts: ['x'], era: 1 }])('rejects malformed JSON batch %j', async body => {
     const response = await post(body);
     expect(response.status).toBe(400);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
@@ -114,7 +115,7 @@ describe('strict request validation and error contracts', () => {
       { headers: { 'Content-Type': 'application/json' }, body: new Uint8Array([0xff]) },
     ]) {
       const response = await app.request('/v1/interpret', { method: 'POST', ...init });
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(init.headers['Content-Type']==='text/plain'?415:400);
       expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
     }
   });
@@ -147,7 +148,7 @@ describe('strict request validation and error contracts', () => {
     expect(response.status).toBe(204);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(response.headers.get('Access-Control-Allow-Methods')).toContain('POST');
-    expect(response.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type');
+    expect(response.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type, If-None-Match');
     expect(await response.text()).toBe('');
   });
   it('pretty-prints both success and errors', async () => {

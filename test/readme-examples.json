@@ -4,6 +4,7 @@
     "output": {
       "text": "03/04/2027",
       "normalized": "03/04/2027",
+      "rule": "NUMERIC_DATE",
       "valid": true,
       "ambiguous": true,
       "readings": [
@@ -47,7 +48,8 @@
         "centuryInferred": false,
         "explanation": "The input year is read as Common Era (CE) year 2027. The ISO date and label use the Gregorian calendar."
       },
-      "confidence": "Ambiguous: more than one calendar date is valid. A locale preference is not proof of the intended date."
+      "confidence": "Ambiguous: more than one calendar date is valid. A locale preference is not proof of the intended date.",
+      "locale": "en-GB"
     }
   },
   {
@@ -63,6 +65,7 @@
   {
     "path": "/v1/diff?from=2026-12-11&to=2027-04-03",
     "output": {
+      "locale": "en",
       "from": "2026-12-11",
       "to": "2027-04-03",
       "days": 113,
@@ -72,8 +75,13 @@
         "months": 3,
         "days": 23
       },
+      "weekend": [
+        6,
+        7
+      ],
+      "holidays_applied": 0,
       "businessDays": 81,
-      "rule": "Calendar components run from the earlier date to the later date. Add years and months together, clamp to the last day of that month, then add days. Business days count Monday–Friday in [earlier, later), with the sign of the difference; holidays are not excluded."
+      "rule": "Calendar components run from the earlier date to the later date. Add years and months together, clamp to the last day of that month, then add days. Business days exclude weekends and supplied holidays in [earlier, later) and follow the direction of the difference."
     }
   },
   {
@@ -84,6 +92,75 @@
       "calendar": "buddhist",
       "style": "long",
       "formatted": "3 เมษายน 2570"
+    }
+  },
+  {
+    "path": "/v1/add?date=2027-01-31&months=1&business_days=1&locale=hi-IN&numbering_system=deva",
+    "output": {
+      "from": "2027-01-31",
+      "date": "2027-03-01",
+      "months": 1,
+      "days": 0,
+      "businessDays": 1,
+      "locale": "hi-IN-u-nu-deva",
+      "locale_requested": "hi-IN",
+      "weekend": [
+        7
+      ],
+      "holidays_applied": 0,
+      "formatted": "१ मार्च २०२७",
+      "rule": "Add months with month-end clamping, then calendar days, then business days. Skip the starting day, weekends and supplied holidays."
+    }
+  },
+  {
+    "path": "/v1/interpret?text=R9.4.3&locale=ja-JP&today=2026-12-11",
+    "output": {
+      "text": "R9.4.3",
+      "normalized": "R9.4.3",
+      "rule": "JAPANESE_ERA",
+      "valid": true,
+      "ambiguous": false,
+      "readings": [
+        {
+          "order": "YMD",
+          "era": "JAPANESE",
+          "date": "2027-04-03",
+          "weekday": "土曜日",
+          "label": "2027年4月3日土曜日",
+          "centuryInferred": false,
+          "explanation": "Intl identifies 令和 year 9 as Gregorian 2027-04-03 and verifies the era transition."
+        }
+      ],
+      "invalidReadings": [],
+      "likely": {
+        "order": "YMD",
+        "era": "JAPANESE",
+        "date": "2027-04-03",
+        "weekday": "土曜日",
+        "label": "2027年4月3日土曜日",
+        "centuryInferred": false,
+        "explanation": "Intl identifies 令和 year 9 as Gregorian 2027-04-03 and verifies the era transition."
+      },
+      "confidence": "Unambiguous: an explicit date syntax identifies one calendar date.",
+      "locale": "ja-JP"
+    }
+  },
+  {
+    "path": "/v1/add?date=2027-04-01&business_days=1&locale=ar-SA&holidays=2027-04-04,2027-04-05",
+    "output": {
+      "from": "2027-04-01",
+      "date": "2027-04-06",
+      "months": 0,
+      "days": 0,
+      "businessDays": 1,
+      "locale": "ar-SA",
+      "weekend": [
+        5,
+        6
+      ],
+      "holidays_applied": 2,
+      "formatted": "٦ أبريل ٢٠٢٧",
+      "rule": "Add months with month-end clamping, then calendar days, then business days. Skip the starting day, weekends and supplied holidays."
     }
   }
 ]
